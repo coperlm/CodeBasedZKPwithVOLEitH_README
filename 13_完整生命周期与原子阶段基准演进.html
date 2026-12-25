@@ -57,7 +57,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
+            window.path_to_searchindex_js = "searchindex-c6d2f443.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8254c68d.js"></script>
@@ -542,7 +542,7 @@ git show a3fd462:benches/paper_benchmarks.rs | rg 'bench_function'
 <p>这段历史不是简单的“多打几个时间戳”，而是性能对象的根本变化：</p>
 <ol>
 <li><code>11a5bd1</code> 的性能对象主要是已经拥有 fixture 时的在线 <code>Sign/Verify</code>；</li>
-<li><code>4f85af8</code> 将仓库提升为有 Setup、成员/属性生成、系统状态、开封和撤销 API 的研究型签名系统；</li>
+<li><code>4f85af8</code> 将仓库提升为有 Setup、成员/属性生成、系统状态、身份打开（Open）和撤销 API 的研究型签名系统；</li>
 <li><code>a3fd462</code> 才将这些 API 拆成可单独归因的 44 个 Atomic 指标；</li>
 <li><code>93b42e1</code> 补全 ReSolveD+ 和 Batch Scope-LRS，形成每种模式 51 项的完整表；</li>
 <li>后续缓存和并行优化改变了部分 timed region 内的复杂度，所以性能数据必须和具体 commit、冷/热状态、并发拓扑一起引用。</li>

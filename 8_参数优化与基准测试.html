@@ -57,7 +57,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
+            window.path_to_searchindex_js = "searchindex-c6d2f443.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8254c68d.js"></script>
@@ -278,9 +278,9 @@ degree=9, combination=128, delta=120 → bit_security ≈ 116.829
 <tbody>
 <tr><td>Commitment Hash</td><td>32 字节</td><td>32 B</td></tr>
 <tr><td>IV</td><td>16 字节</td><td>16 B</td></tr>
-<tr><td>Consistency C</td><td>$(\tau-1) \cdot \lceil \hat{\ell} / 8 \rceil$</td><td>~1.5 KB</td></tr>
+<tr><td>Consistency C</td><td>$(\tau-1) \cdot \lceil \hat{\ell} / 8 \rceil$</td><td>~1.5 KiB</td></tr>
 <tr><td>Ũ</td><td><code>FAEST_VOLE_HASH_OUTPUT_BYTES</code> = 18 字节</td><td>18 B</td></tr>
-<tr><td>Opening</td><td>叶子打开数据</td><td>~1.5 KB</td></tr>
+<tr><td>Opening</td><td>叶子打开数据</td><td>~1.5 KiB</td></tr>
 <tr><td>Challenge</td><td>16 字节</td><td>16 B</td></tr>
 <tr><td>Grind Counter</td><td>4 字节</td><td>4 B</td></tr>
 <tr><td>VOLE subtotal</td><td></td><td>~3 KB</td></tr>
@@ -335,7 +335,7 @@ pub const ARTIFACT_SIGNATURE_BYTES: usize = 3159;
 <tbody>
 <tr><td>ReSolveD+ ($c=3$)</td><td style="text-align: center">3</td><td style="text-align: center">48 B</td></tr>
 <tr><td>环签名 ($c=8$)</td><td style="text-align: center">9</td><td style="text-align: center">144 B</td></tr>
-<tr><td>群签名 ($c_\text{max}=8$)</td><td style="text-align: center">9</td><td style="text-align: center">144 B</td></tr>
+<tr><td>群签名 ($d=\max(c_{\text{hash}}+1, c_e)=9$)</td><td style="text-align: center">9</td><td style="text-align: center">144 B</td></tr>
 <tr><td>FDABS ($c=8$)</td><td style="text-align: center">9</td><td style="text-align: center">144 B</td></tr>
 </tbody>
 </table>

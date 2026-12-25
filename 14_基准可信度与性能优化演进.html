@@ -57,7 +57,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
+            window.path_to_searchindex_js = "searchindex-c6d2f443.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8254c68d.js"></script>
@@ -252,7 +252,7 @@
 <li><code>src/core/transcript.rs</code>；</li>
 <li>FAEST C/Rust profile 定义与 BAVC/GGM 状态机。</li>
 </ul>
-<p><code>src/core/wire.rs</code> 在 <code>3fbea39</code> 中只新增测试模块，没有修改 encoder/decoder 的生产逻辑。因此本轮的目标不是用不同参数或第二份 proof 换性能，而是在相同 relation 和线材边界下减少重复工程工作。</p>
+<p><code>src/core/wire.rs</code> 在 <code>3fbea39</code> 中只新增测试模块，没有修改 encoder/decoder 的生产逻辑。因此本轮的目标不是用不同参数或第二份 proof 换性能，而是在相同 relation 和规范序列化边界下减少重复工程工作。</p>
 <pre class="mermaid">flowchart LR
     A[03a8be9&lt;br/&gt;已有生命周期与 44 项 Atomic 基础] --&gt; B[3fbea39&lt;br/&gt;数据强校验&lt;br/&gt;provenance / wire guard]
     B --&gt; C[93b42e1&lt;br/&gt;51 项 Atomic&lt;br/&gt;缓存 / 增量 / 并行]
@@ -600,7 +600,7 @@ $$</p>
 <p>FDABS 惰性构树需要在 <code>epoch_info(&amp;self)</code> 中初始化 cache。如果用 <code>RefCell</code>，authority 将失去 <code>Sync</code>；当前实现使用 <code>RwLock&lt;Option&lt;Arc&lt;_&gt;&gt;&gt;</code>，测试显式要求 <code>FdabsAuthority: Send + Sync</code>。</p>
 <p>业务读写路径不会静默忽略锁中毒：<code>epoch_info/issue/revoke</code> 会返回带 <code>FDABS authority tree cache lock poisoned</code> 的错误。手写 <code>Clone</code> 是明确例外，它用 <code>poisoned.into_inner()</code> 取得并复制当时的 cache snapshot。正常 warm path 仍有锁获取和 poison 检查开销；<code>epoch_info()</code> 会先在 authority cache validation 中取得 read lock，随后再以 write lock 读取或初始化 cache，因此极小参数下不能假定缓存完全无开销。</p>
 <h3 id="75-rust-源码级兼容性变化"><a class="header" href="#75-rust-源码级兼容性变化">7.5 Rust 源码级兼容性变化</a></h3>
-<p>虽然线材和密码学 statement 不变，但这不是完全零 API 影响的修改：</p>
+<p>虽然规范序列化格式和密码学 statement 不变，但这不是完全零 API 影响的修改：</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -711,7 +711,7 @@ black_box(verified)
 </div>
 <p>本章所有 before/after 数字属于第二种，不能称为“去掉最大最小后的均值”。文档 12 中来自控制台或 trimmed mean 的历史表也不能直接与本章倍率相除。</p>
 <h2 id="九实测结果与因果解释"><a class="header" href="#九实测结果与因果解释">九、实测结果与因果解释</a></h2>
-<p>完整 102 行（51 项单核 + 51 项多核）见根目录的<a href="../../PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-02.html">机制级性能优化前后报告</a>。本节只摘录能说明机制或限制的关键行；时间单位均为 ms。</p>
+<p>完整 102 行（51 项单核 + 51 项多核）见主仓库根目录的<a href="https://github.com/coperlm/CodeBasedZKPwithVOLEitH/blob/main/PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-02.md">机制级性能优化前后报告</a>。本节只摘录能说明机制或限制的关键行；时间单位均为 ms。</p>
 <h3 id="91-总体计数"><a class="header" href="#91-总体计数">9.1 总体计数</a></h3>
 <div class="table-wrapper">
 <table>
@@ -837,7 +837,7 @@ black_box(verified)
 <li>RE cache pointer 稳定、canonical 内容可验证、变异表被拒绝，<code>c=9</code> 返回 owned table；</li>
 <li>benchmark-script 测试扩展到 12 个，新增 51 项、environment drift、speedup 表和 run fingerprint 检查。</li>
 </ul>
-<p>根目录<a href="../../PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-02.html">完整报告</a>记录的当次验收为：</p>
+<p>主仓库根目录<a href="https://github.com/coperlm/CodeBasedZKPwithVOLEitH/blob/main/PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-02.md">完整报告</a>记录的当次验收为：</p>
 <pre><code class="language-text">cargo test --locked --release: 117 passed, 0 failed, 10 ignored
 just test-no-hw:              117 passed, 0 failed, 10 ignored
 just script-tests:             12 passed
@@ -929,7 +929,7 @@ just OUT_DIR="$RUN_DIR" \
 <p>两者逐 byte 相同，SHA-256 均为：</p>
 <pre><code class="language-text">c971dec55454fd1698716975d6a37735b1231a7c3ab6d8a63cb805eb47f07d40
 </code></pre>
-<p>补写本章之前，<code>git diff --binary HEAD | sha256sum</code> 也得到同一 hash。这说明单核、多核使用了完全相同的九文件源码状态，且审查对象就是当时的当前 diff，而不是事后手工拼接的摘要。根目录的<a href="../../PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-03.html">进一步性能优化报告</a>和本节是在测量完成后加入的文档，不改变 benchmark 二进制；加入文档后，整个工作树的 hash 自然不再等于上述源码 patch hash。</p>
+<p>补写本章之前，<code>git diff --binary HEAD | sha256sum</code> 也得到同一 hash。这说明单核、多核使用了完全相同的九文件源码状态，且审查对象就是当时的当前 diff，而不是事后手工拼接的摘要。主仓库根目录的<a href="https://github.com/coperlm/CodeBasedZKPwithVOLEitH/blob/main/PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-03.md">进一步性能优化报告</a>和本节是在测量完成后加入的文档，不改变 benchmark 二进制；加入文档后，整个工作树的 hash 自然不再等于上述源码 patch hash。</p>
 <p>若后续重新生成 <code>diff.txt</code>，必须同时记录生成命令、HEAD 和 SHA-256；否则应优先引用 benchmark 保存的 <code>source-worktree.patch</code>，因为后者与 binary SHA、CPU 环境和 Criterion baseline 位于同一个运行目录。</p>
 <h3 id="132-九文件-diff-的职责边界"><a class="header" href="#132-九文件-diff-的职责边界">13.2 九文件 diff 的职责边界</a></h3>
 <div class="table-wrapper">
@@ -982,7 +982,7 @@ $$</p>
 <tr><th>论文锚点</th><th>PDF 原文边界</th><th>当前 diff 审查</th><th>结论</th></tr>
 </thead>
 <tbody>
-<tr><td>Theorem 1，PDF p.17</td><td>degree-$d$ relation；soundness error 上界为 $1/p^{r\tau}+d</td><td>S_\Delta</td><td>^{-1}$</td></tr>
+<tr><td>Theorem 1，PDF p.17</td><td>degree-$d$ relation；soundness error 上界为 $1/p^{r\tau}+d\lvert S_\Delta\rvert^{-1}$</td><td><code>protocol_dd_rep.rs</code>、<code>security.rs</code> 未改；只替换相同域乘法的执行方式</td><td>没有新增不符</td></tr>
 <tr><td>Table 2，PDF p.22</td><td>128-bit 列固定 $n=1280,c=8,p=2,q=2^8,\tau=16,n_e=4096,k_e=3328,t_e=64$</td><td><code>TREE_N=1280</code>、<code>C=8</code>、<code>FAEST_128F_TAU=16</code> 与 McEliece 4096/3328/64 未改</td><td>没有新增不符</td></tr>
 <tr><td>Tables 3–5，PDF pp.23–27</td><td>Ring/Group/FDABS 的<strong>签名大小公式表</strong></td><td>diff 没改序列化、wire 或 size formula；新增数据是本机运行时间</td><td>不能把 runtime 表称为论文原表，但不存在参数偷换</td></tr>
 <tr><td>Table 4，PDF p.25</td><td>Group size $2^5$ 的 published 数值为 49.60，表头单位写作 <code>KB</code></td><td>仓库按 1024 bytes/KiB 得到的正文一致公式为 50.60 KiB，相关披露仍保留</td><td>这是既有论文/公式及单位口径差异，不是本 diff 引入</td></tr>
@@ -1185,7 +1185,7 @@ just speed-table
 <li>冻结的 51 项 Atomic Criterion schema 显式固定 <code>ChosenScope256</code>，metadata 与生成表也明确写出该 profile。若未来要把两个 profile 都纳入 Atomic 表，必须同时升级 <code>bench_table.py</code>、完整性测试、历史 schema 编号和文档，不能悄悄多加几行。</li>
 <li><code>benches/paper_benchmarks.rs</code> 约 425–995 行仍保留早期粗粒度 suite，但 canonical <code>just bench-single/parallel</code> 强制 <code>BENCH_SUITE=atomic</code>，这些函数会在构造昂贵 fixture 前返回；源码已标为 legacy/dead，当前没有性能入口。<code>BENCH_FILTER=</code> 只取消 Atomic 名称过滤，不会错误地重新启用它们。</li>
 <li><code>just bench-gf128</code> 和 <code>just bench-matrix-prg</code> 是门禁后的机制诊断入口，但仍使用 Criterion 的 microbenchmark 口径，不具备端到端速度表的完整 source-patch/跨轮发布校验；第 14.4 节只用后者排除明显回退，不把它提升为最终应用性能表。</li>
-<li><code>docs/工程优化PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-07-10.md</code> 的 §8.4、<code>docs/[历史遗留]最终性能与优化总结_20260709.md</code>、模块 12/<code>原始数据.txt</code> 的原始日志仍包含裸 <code>perf stat</code>、旧 binary 或直接 Criterion 历史命令。模块 11/12 已加现行 <code>just</code> 入口或历史免责声明；原始日志保留作为证据，不是当前入口。</li>
+<li>主仓库历史文档及附录 B（模块 12）的原始日志仍包含裸 <code>perf stat</code>、旧 binary 或直接 Criterion 历史命令。附录 A/B 已加现行 <code>just</code> 入口与历史免责声明；原始日志仅作历史归档，不是当前复现入口。</li>
 <li>固定的第三方 <code>faest-ref/bench.sh</code> 属于上游子模块且根仓库从不调用；它还把 <code>git_commit</code> 错填成 timestamp，不能作为本 artifact 的发布证据。此次不修改 pinned submodule，只在最终遗留清单中排除它。</li>
 </ol>
 <p>上述遗留都不会被当前公开 recipe 静默调用。前两项是真正的功能/比较边界，最终投稿前应当补齐或从主张中降级，而不是仅修改文案；其余项要么是诊断口径，要么是明确隔离的历史/第三方材料。</p>

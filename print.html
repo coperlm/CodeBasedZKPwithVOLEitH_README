@@ -58,7 +58,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
+            window.path_to_searchindex_js = "searchindex-c6d2f443.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8254c68d.js"></script>
@@ -483,7 +483,7 @@ $$</p>
 <p>在论文的编码型安全背景下，该结构与 2-RNSD 类关系相联系。代码实现了哈希定义、维度检查、regular encoding 求值以及约束等价性测试；其安全性质由论文的方案分析给出。</p>
 <h3 id="22-正则编码-regular-encoding-详解"><a class="header" href="#22-正则编码-regular-encoding-详解">2.2 正则编码 (Regular Encoding) 详解</a></h3>
 <h4 id="221-数学定义"><a class="header" href="#221-数学定义">2.2.1 数学定义</a></h4>
-<p>令 $c$ 为块大小（chunk size），$n$ 必须能被 $c$ 整除。正则编码将输入 $x$ 划分为 $\frac{n}{c}$ 个各长为 $c$ 比特的块。每个块 $x^{(i)} \in \mathbb{F}_2^{c}$ 被映射为一个独热向量（one-hot vector）：</p>
+<p>令 $c$ 为块大小（chunk size），$n$ 必须能被 $c$ 整除。正则编码将输入 $x$ 划分为 $\frac{n}{c}$ 个各长为 $c$ 比特的块。每个块 $x^{(i)} \in \mathbb{F}_2^{c}$ 被映射为一个标准基向量（工程中常称独热向量，one-hot vector）：</p>
 <p>$$
 \text{RE}(x)_i = e_{\text{idx}(x^{(i)})} \in \mathbb{F}_2^{2^c}
 $$</p>
@@ -708,10 +708,7 @@ const MATRIX_PRG_BACKEND: &amp;str = "aes-ni";
 const MATRIX_PRG_BACKEND: &amp;str = "faest-ffi";
 <span class="boring">}</span></code></pre>
 <p>当编译目标启用了 <code>target_feature = "aes"</code> 且打开 <code>hardware-accel</code> feature（默认开启）时，使用 Rust AES-NI intrinsic 实现的 AES-CTR；否则通过 FFI 调用 <code>faest_ffi::faest_prg_128</code>（调用 C 版本的 PRG）。仅有 CPU 支持 AES-NI 并不会改变编译期 <code>cfg</code>；通用构建需要显式使用 <code>-C target-cpu=native</code> 或 <code>-C target-feature=+aes</code> 才会进入 Rust 路径。</p>
-<p>在当前 i5-13500H 测试机上，Rust 路径在 1280 bit、4096 列的微基准中约为 86.98 µs，FAEST C 路径约为 165.44 µs，Rust 约快 1.9 倍。主要原因是 Rust 的 <code>MatrixPrg</code> 会缓存 round keys，而 FAEST 的 <code>prg()</code> 每次按列调用都会重新展开 key；当前矩阵接口正是逐列调用。协议级 Sign 的差异较小，Verify 则 Rust 略快，因此保留 Rust 默认路径。
-协议级 ReSolveD+ 测试结果：
-Rust：Sign 约 17.34 ms，Verify 约 9.47 ms
-FAEST C：Sign 约 16.77 ms，Verify 约 9.73 ms</p>
+<p>在早期 i5-13500H 后端对照微基准（1280 bit、4096 列）中，Rust 路径约 86.98 µs，FAEST C 路径约 165.44 µs，Rust 约快 1.9 倍。主要原因是 Rust 的 <code>MatrixPrg</code> 缓存了 11 轮子密钥，而 FAEST 的 <code>prg()</code> 每次按列调用都会重新展开密钥；当前矩阵接口正是逐列调用，因此默认保留 Rust AES-NI 路径。当前最终版本的完整协议级单核/全核性能数据请直接参见模块十。</p>
 <h2 id="四afs-哈希在-merkle-树中的应用环签名上下文"><a class="header" href="#四afs-哈希在-merkle-树中的应用环签名上下文">四、AFS 哈希在 Merkle 树中的应用（环签名上下文）</a></h2>
 <p>为阐明这两个密码学原语在系统中的协作关系，以下简述其在上层协议中的调用方式：</p>
 <p>环签名的 Merkle 树每一层使用 AFS 双矩阵哈希：</p>
@@ -1218,7 +1215,7 @@ $$</p>
 <tr><td>单项式索引 $u$（输入变量的子集指示器）</td><td><code>u: usize</code></td></tr>
 <tr><td>系数 $a_{\text{idx}, u} \in \mathbb{F}_2$</td><td><code>coeffs[u]</code></td></tr>
 <tr><td>$f_{\text{idx}}(X) = \bigoplus_{u} a_{\text{idx}, u} \cdot X^u$</td><td><code>table[idx]</code> 的每一行</td></tr>
-<tr><td>条件 $idx$&amp;$u==idx$</td><td>子集包含关系</td></tr>
+<tr><td>条件 <code>(idx &amp; u) == idx</code></td><td>子集包含关系</td></tr>
 </tbody>
 </table>
 </div>
@@ -1227,7 +1224,7 @@ $$</p>
 <p>$$
 a_u = \bigoplus_{x: \text{supp}(x) \subseteq u} f(x)
 $$</p>
-<p>对于独热函数 $f_{\text{idx}}$，仅在 $x = \text{idx}$ 时取 1。因此 $a_u = 1$ 当且仅当 $\text{supp}(\text{idx}) \subseteq u$，即 $\text{idx}$&amp;$u = \text{idx}$。</p>
+<p>对于独热函数 $f_{\text{idx}}$，仅在 $x = \text{idx}$ 时取 1。因此 $a_u = 1$ 当且仅当 $\text{supp}(\text{idx}) \subseteq u$，即按位满足 <code>(idx &amp; u) == idx</code>。</p>
 <p>例如对于 $c=3$, $\text{idx}=5$（二进制 <code>101</code>）：</p>
 <ul>
 <li>$u=5$（<code>101</code>）：<code>101 &amp; 101 == 101</code> ✅ → 包含单项式 $X_0X_2$</li>
@@ -1276,7 +1273,7 @@ $$</p>
 <p>$$
 \sum_{i=1}^t \chi_i \cdot g_i(Y) = \sum_{j=1}^m \underbrace{\left(\sum_{i=1}^t \chi_i \cdot b_{i,j}\right)}_{\chi’_j} \cdot f_j(Y) + \underbrace{\sum_{i=1}^t \chi_i \cdot y_i}_{\text{const_term}}
 $$</p>
-<p><code>compute_chi_prime</code> 的极简实现：</p>
+<p><code>compute_chi_prime</code> 的直接按列遍历实现：</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>fn compute_chi_prime(challenges, b_cols) -&gt; Vec&lt;F&gt; {
@@ -1445,7 +1442,7 @@ Input: challenge (χ[0..t]), chi_prime, const_term, c
 </thead>
 <tbody>
 <tr><td>ANF 系数表 $a_{\text{idx}, u}$</td><td><code>compile_re_constraints(c) -&gt; Vec&lt;MainBitVec&gt;</code></td></tr>
-<tr><td>子集包含条件 $idx$&amp;$u==idx$</td><td><code>coeffs.set(u, (idx &amp; u) == idx)</code></td></tr>
+<tr><td>子集包含条件 <code>(idx &amp; u) == idx</code></td><td><code>coeffs.set(u, (idx &amp; u) == idx)</code></td></tr>
 <tr><td>独热函数 $f_{\text{idx}}$</td><td><code>table[idx]</code>（ANF 系数行）</td></tr>
 <tr><td>聚合系数 $\chi’_j = \sum_i \chi_i b_{i,j}$</td><td><code>compute_chi_prime(challenges, b_cols)</code></td></tr>
 <tr><td>流式 χ’ 聚合</td><td><code>compute_chi_prime_streaming_f128(challenges, b_cols)</code></td></tr>
@@ -1870,7 +1867,7 @@ Verifier:
 </thead>
 <tbody>
 <tr><td>零知识性</td><td>VOLE 校正子 $w \oplus u$ 隐藏 witness；盲化系数 $\tilde{a}_j$ 隐藏多项式系数</td></tr>
-<tr><td>可靠性</td><td>论文定理 1 的界为 $1/p^{r\tau}+d/</td></tr>
+<tr><td>可靠性</td><td>论文定理 1 的界为 $1/p^{r\tau}+d/\lvert S_\Delta\rvert$；当前 <code>F128b</code> 参数的具体数值和 grinding 说明见模块八</td></tr>
 <tr><td>非交互性</td><td>Fiat-Shamir 变换将 Verifier 的随机挑战替换为 Keccak-256 派生值</td></tr>
 <tr><td>transcript 绑定</td><td>带标签吸收、域分离和确定性重算；哈希抗碰撞假设属于安全模型</td></tr>
 </tbody>
@@ -2297,7 +2294,7 @@ Output: RingSignature σ
 </thead>
 <tbody>
 <tr><td>成员关系</td><td>Merkle 成员关系</td><td>Merkle 树累加器（同环签名）</td></tr>
-<tr><td>两密文对应同一身份 $j$</td><td>论文开封关系的输入</td><td>$c_\theta=G_\theta\cdot(r_\theta|\operatorname{bin}(j))\oplus\operatorname{RE}(e’_\theta)$，$\theta\in{1,2}$</td></tr>
+<tr><td>两密文对应同一身份 $j$</td><td>论文身份打开（Open）关系的输入</td><td>$c_\theta=G_\theta\cdot(r_\theta|\operatorname{bin}(j))\oplus\operatorname{RE}(e’_\theta)$，$\theta\in{1,2}$</td></tr>
 <tr><td>消息绑定</td><td>签名只对指定消息有效</td><td><code>message</code> 被吸收进 statement digest，而非写入 $c_2$</td></tr>
 </tbody>
 </table>
@@ -2768,9 +2765,9 @@ degree=9, combination=128, delta=120 → bit_security ≈ 116.829
 <tbody>
 <tr><td>Commitment Hash</td><td>32 字节</td><td>32 B</td></tr>
 <tr><td>IV</td><td>16 字节</td><td>16 B</td></tr>
-<tr><td>Consistency C</td><td>$(\tau-1) \cdot \lceil \hat{\ell} / 8 \rceil$</td><td>~1.5 KB</td></tr>
+<tr><td>Consistency C</td><td>$(\tau-1) \cdot \lceil \hat{\ell} / 8 \rceil$</td><td>~1.5 KiB</td></tr>
 <tr><td>Ũ</td><td><code>FAEST_VOLE_HASH_OUTPUT_BYTES</code> = 18 字节</td><td>18 B</td></tr>
-<tr><td>Opening</td><td>叶子打开数据</td><td>~1.5 KB</td></tr>
+<tr><td>Opening</td><td>叶子打开数据</td><td>~1.5 KiB</td></tr>
 <tr><td>Challenge</td><td>16 字节</td><td>16 B</td></tr>
 <tr><td>Grind Counter</td><td>4 字节</td><td>4 B</td></tr>
 <tr><td>VOLE subtotal</td><td></td><td>~3 KB</td></tr>
@@ -2825,7 +2822,7 @@ pub const ARTIFACT_SIGNATURE_BYTES: usize = 3159;
 <tbody>
 <tr><td>ReSolveD+ ($c=3$)</td><td style="text-align: center">3</td><td style="text-align: center">48 B</td></tr>
 <tr><td>环签名 ($c=8$)</td><td style="text-align: center">9</td><td style="text-align: center">144 B</td></tr>
-<tr><td>群签名 ($c_\text{max}=8$)</td><td style="text-align: center">9</td><td style="text-align: center">144 B</td></tr>
+<tr><td>群签名 ($d=\max(c_{\text{hash}}+1, c_e)=9$)</td><td style="text-align: center">9</td><td style="text-align: center">144 B</td></tr>
 <tr><td>FDABS ($c=8$)</td><td style="text-align: center">9</td><td style="text-align: center">144 B</td></tr>
 </tbody>
 </table>
@@ -3045,7 +3042,7 @@ const TREE_M: usize = (1280 / 8) * 256 = 40_960;  // 矩阵宽度
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="模块十当前最终版本完整性能测试报告commit-3fba5de"><a class="header" href="#模块十当前最终版本完整性能测试报告commit-3fba5de">模块十：当前最终版本完整性能测试报告（commit <code>3fba5de</code>）</a></h1>
 <blockquote>
-<p><strong>权威实测基准（Clean Commit）。</strong> 本章所有数据均在干净工作树（<code>git_worktree_dirty=false</code>）、无无关后台负载的固定硬件环境下，由主仓库 <code>just bench-both</code>（51 项 canonical Atomic Criterion 基准）与 <code>just speed-table-both</code>（13 组端到端签名/验证与线材体积对比）直接采集生成。两种估计量（Criterion 分布中位数 <code>median.point_estimate</code> 与端到端 10 次对称去极值均值）分表列出，严格区分，不混用。</p>
+<p><strong>权威实测基准（Clean Commit）。</strong> 本章所有数据均在干净工作树（<code>git_worktree_dirty=false</code>）、无无关后台负载的固定硬件环境下，由主仓库 <code>just bench-both</code>（51 项 canonical Atomic Criterion 基准）与 <code>just speed-table-both</code>（13 组端到端签名/验证与规范序列化体积对比）直接采集生成。两种估计量（Criterion 分布中位数 <code>median.point_estimate</code> 与端到端 10 次对称去极值均值）分表列出，严格区分，不混用。</p>
 </blockquote>
 <h2 id="一测试环境与构建取证"><a class="header" href="#一测试环境与构建取证">一、测试环境与构建取证</a></h2>
 <div class="table-wrapper">
@@ -3142,13 +3139,13 @@ const TREE_M: usize = (1280 / 8) * 256 = 40_960;  // 矩阵宽度
 </ol>
 </blockquote>
 <hr>
-<h2 id="三13-组端到端签名验证速度与线材体积对比just-speed-table-both"><a class="header" href="#三13-组端到端签名验证速度与线材体积对比just-speed-table-both">三、13 组端到端签名/验证速度与线材体积对比（<code>just speed-table-both</code>）</a></h2>
+<h2 id="三13-组端到端签名验证速度与规范签名体积对比just-speed-table-both"><a class="header" href="#三13-组端到端签名验证速度与规范签名体积对比just-speed-table-both">三、13 组端到端签名/验证速度与规范签名体积对比（<code>just speed-table-both</code>）</a></h2>
 <p>本节覆盖完整在线路径：<strong>Sign</strong> 包含 FAEST <code>vole_commit</code>、关系证明、grinding、<code>bavc_open</code> 与规范序列化编码；<strong>Verify</strong> 从字节串出发，包含规范解码、FAEST <code>vole_reconstruct</code>、Fiat-Shamir 校验与关系验证。每项重复 10 次，去掉最高与最低各 1 次后取中间 8 次均值（symmetric trimmed mean）。</p>
 <h3 id="31-关系规模与单核-vs-全核端到端加速比汇总"><a class="header" href="#31-关系规模与单核-vs-全核端到端加速比汇总">3.1 关系规模与单核 vs. 全核端到端加速比汇总</a></h3>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th style="text-align: left">方案 <code>[Implemented]</code></th><th style="text-align: left">参数配置</th><th style="text-align: right">见证 $l$<br><code>[Formula]</code></th><th style="text-align: right">约束 $t$<br><code>[Formula]</code></th><th style="text-align: right">次数 $d$</th><th style="text-align: right">单核 Sign<br><code>[Measured]</code></th><th style="text-align: right">全核 Sign<br><code>[Measured]</code></th><th style="text-align: right">Sign 加速比</th><th style="text-align: right">单核 Verify<br><code>[Measured]</code></th><th style="text-align: right">全核 Verify<br><code>[Measured]</code></th><th style="text-align: right">Verify 加速比</th><th style="text-align: right">规范线材体积<br><code>[Measured]</code></th></tr>
+<tr><th style="text-align: left">方案 <code>[Implemented]</code></th><th style="text-align: left">参数配置</th><th style="text-align: right">见证 $l$<br><code>[Formula]</code></th><th style="text-align: right">约束 $t$<br><code>[Formula]</code></th><th style="text-align: right">次数 $d$</th><th style="text-align: right">单核 Sign<br><code>[Measured]</code></th><th style="text-align: right">全核 Sign<br><code>[Measured]</code></th><th style="text-align: right">Sign 加速比</th><th style="text-align: right">单核 Verify<br><code>[Measured]</code></th><th style="text-align: right">全核 Verify<br><code>[Measured]</code></th><th style="text-align: right">Verify 加速比</th><th style="text-align: right">规范签名体积<br><code>[Measured]</code></th></tr>
 </thead>
 <tbody>
 <tr><td style="text-align: left"><strong>ReSolveD+</strong></td><td style="text-align: left"><code>n=453, c=3</code></td><td style="text-align: right">453</td><td style="text-align: right">453</td><td style="text-align: right">3</td><td style="text-align: right">10.013 ms</td><td style="text-align: right">18.344 ms</td><td style="text-align: right">0.55×</td><td style="text-align: right">7.101 ms</td><td style="text-align: right">10.673 ms</td><td style="text-align: right">0.67×</td><td style="text-align: right"><strong>3.08 KiB</strong></td></tr>
@@ -3170,9 +3167,9 @@ const TREE_M: usize = (1280 / 8) * 256 = 40_960;  // 矩阵宽度
 <h3 id="32-核心结论解读"><a class="header" href="#32-核心结论解读">3.2 核心结论解读</a></h3>
 <ol>
 <li><strong>单核延迟表现优异</strong>：固定单个 P-core 下，ReSolveD+ 签名仅 <strong>10.0 ms</strong>、验签 <strong>7.1 ms</strong>（规范签名 3,159 字节 = 3.08 KiB）；深度 $\ell=5$（32 成员）的 RingSig / FDABS 签名约 <strong>67–68 ms</strong>、验签 <strong>38–40 ms</strong>；深度 $\ell=10$（1024 成员）的 RingSig / FDABS 签名约 <strong>123–124 ms</strong>、验签 <strong>68–71 ms</strong>。</li>
-<li><strong>多核单次延迟加速显著</strong>：在 16 线程并行下，大规模关系（RingSig / Scope-LRS / FDABS / Batch Scope-LRS）的单次签名获得 <strong>3.3×–4.3×</strong> 加速、验签获得 <strong>2.7×–3.4×</strong> 加速，使 $\ell=10$ 的 RingSig / FDABS 签名降至 <strong>31.5–32.2 ms</strong>、验签降至 <strong>22.2–23.4 ms</strong>。ReSolveD+ 因矩阵与约束规模极小（$n=453, l=453$），单核已仅 10 ms，多线程同步与混合核调度开销反而大于计算收益（0.55×），生产部署应固定单线程。</li>
-<li><strong>Scope-LRS <code>ChosenScope256</code> 几乎零额外耗时</strong>：相比 <code>TrustedScope128</code>，采用完整 256-bit digest 派生 AES key/IV 的 <code>ChosenScope256</code> 消除了 128-bit 截断种子的直接生日碰撞瓶颈，同时端到端耗时与线材体积（35.06 / 60.08 KiB）几乎完全持平；Batch Scope-LRS（$N=10$）将单条均摊体积从 35.06 KiB 降至 <strong>30.66 KiB</strong>（节省约 12.5%）。</li>
-<li><strong>安全加固零显著回归</strong>：本次提交（<code>3fba5de</code>）补齐 VOLE <code>v_rows</code>/域向量与 GroupSig 临时 witness 零化、并将 <code>ring_witness</code> 切换为恒定时间哈希后，端到端与 Atomic 性能均保持在同量级最优区间。</li>
+<li><strong>多核单次延迟加速与混合核调度效应</strong>：在 16 线程并行下，大规模关系（RingSig / Scope-LRS / FDABS / Batch Scope-LRS）的单次签名获得 <strong>3.3×–4.3×</strong> 加速、验签获得 <strong>2.7×–3.4×</strong> 加速，使 $\ell=10$ 的 RingSig / FDABS 签名降至 <strong>31.5–32.2 ms</strong>、验签降至 <strong>22.2–23.4 ms</strong>。相对地，小规模任务（如 ReSolveD+ 仅 $n=453$，以及 <code>RingSig ell=5 Context</code> 仅 16 对叶子低于 <code>TREE_PAR_MIN_PAIRS=32</code> 并行阈值）在全核不绑核模式下会受 i5-13500H 混合架构 E-core 调度与线程同步开销影响而略慢于固定单 P-core，属预期现象。</li>
+<li><strong>Scope-LRS <code>ChosenScope256</code> 几乎零额外耗时</strong>：相比 <code>TrustedScope128</code>，采用完整 256-bit digest 派生 AES key/IV 的 <code>ChosenScope256</code> 消除了 128-bit 截断种子的直接生日碰撞瓶颈，同时端到端耗时与规范签名体积（35.06 / 60.08 KiB）几乎完全持平；Batch Scope-LRS（$N=10$）将单条均摊体积从 35.06 KiB 降至 <strong>30.66 KiB</strong>（节省约 12.5%）。</li>
+<li><strong>表二与表三的口径差异与安全加固验证</strong>：表二（Criterion 3s 热身中位数）与表三（10 次含 <code>to_bytes</code>/<code>from_bytes</code> 编解码的对称去极值均值）存在 1–5 ms 的正常口径与 <code>w_grind=8</code> 随机采样方差差异。本次提交（<code>3fba5de</code>）补齐 VOLE <code>v_rows</code>/域向量与 GroupSig 临时 witness 零化、并将 <code>ring_witness</code> 切换为恒定时间哈希后，整体性能保持在同量级最优区间。</li>
 </ol>
 <blockquote>
 <p>复现命令：在主仓库干净工作树下执行 <code>just bench-both</code>（约 20 分钟）与 <code>just speed-table-both</code>（约 1 分钟）即可复现本章全部表格与原始日志。</p>
@@ -3936,7 +3933,7 @@ git show a3fd462:benches/paper_benchmarks.rs | rg 'bench_function'
 <p>这段历史不是简单的“多打几个时间戳”，而是性能对象的根本变化：</p>
 <ol>
 <li><code>11a5bd1</code> 的性能对象主要是已经拥有 fixture 时的在线 <code>Sign/Verify</code>；</li>
-<li><code>4f85af8</code> 将仓库提升为有 Setup、成员/属性生成、系统状态、开封和撤销 API 的研究型签名系统；</li>
+<li><code>4f85af8</code> 将仓库提升为有 Setup、成员/属性生成、系统状态、身份打开（Open）和撤销 API 的研究型签名系统；</li>
 <li><code>a3fd462</code> 才将这些 API 拆成可单独归因的 44 个 Atomic 指标；</li>
 <li><code>93b42e1</code> 补全 ReSolveD+ 和 Batch Scope-LRS，形成每种模式 51 项的完整表；</li>
 <li>后续缓存和并行优化改变了部分 timed region 内的复杂度，所以性能数据必须和具体 commit、冷/热状态、并发拓扑一起引用。</li>
@@ -3998,7 +3995,7 @@ git show a3fd462:benches/paper_benchmarks.rs | rg 'bench_function'
 <li><code>src/core/transcript.rs</code>；</li>
 <li>FAEST C/Rust profile 定义与 BAVC/GGM 状态机。</li>
 </ul>
-<p><code>src/core/wire.rs</code> 在 <code>3fbea39</code> 中只新增测试模块，没有修改 encoder/decoder 的生产逻辑。因此本轮的目标不是用不同参数或第二份 proof 换性能，而是在相同 relation 和线材边界下减少重复工程工作。</p>
+<p><code>src/core/wire.rs</code> 在 <code>3fbea39</code> 中只新增测试模块，没有修改 encoder/decoder 的生产逻辑。因此本轮的目标不是用不同参数或第二份 proof 换性能，而是在相同 relation 和规范序列化边界下减少重复工程工作。</p>
 <pre class="mermaid">flowchart LR
     A[03a8be9&lt;br/&gt;已有生命周期与 44 项 Atomic 基础] --&gt; B[3fbea39&lt;br/&gt;数据强校验&lt;br/&gt;provenance / wire guard]
     B --&gt; C[93b42e1&lt;br/&gt;51 项 Atomic&lt;br/&gt;缓存 / 增量 / 并行]
@@ -4346,7 +4343,7 @@ $$</p>
 <p>FDABS 惰性构树需要在 <code>epoch_info(&amp;self)</code> 中初始化 cache。如果用 <code>RefCell</code>，authority 将失去 <code>Sync</code>；当前实现使用 <code>RwLock&lt;Option&lt;Arc&lt;_&gt;&gt;&gt;</code>，测试显式要求 <code>FdabsAuthority: Send + Sync</code>。</p>
 <p>业务读写路径不会静默忽略锁中毒：<code>epoch_info/issue/revoke</code> 会返回带 <code>FDABS authority tree cache lock poisoned</code> 的错误。手写 <code>Clone</code> 是明确例外，它用 <code>poisoned.into_inner()</code> 取得并复制当时的 cache snapshot。正常 warm path 仍有锁获取和 poison 检查开销；<code>epoch_info()</code> 会先在 authority cache validation 中取得 read lock，随后再以 write lock 读取或初始化 cache，因此极小参数下不能假定缓存完全无开销。</p>
 <h3 id="75-rust-源码级兼容性变化"><a class="header" href="#75-rust-源码级兼容性变化">7.5 Rust 源码级兼容性变化</a></h3>
-<p>虽然线材和密码学 statement 不变，但这不是完全零 API 影响的修改：</p>
+<p>虽然规范序列化格式和密码学 statement 不变，但这不是完全零 API 影响的修改：</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -4457,7 +4454,7 @@ black_box(verified)
 </div>
 <p>本章所有 before/after 数字属于第二种，不能称为“去掉最大最小后的均值”。文档 12 中来自控制台或 trimmed mean 的历史表也不能直接与本章倍率相除。</p>
 <h2 id="九实测结果与因果解释"><a class="header" href="#九实测结果与因果解释">九、实测结果与因果解释</a></h2>
-<p>完整 102 行（51 项单核 + 51 项多核）见根目录的<a href="../../PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-02.html">机制级性能优化前后报告</a>。本节只摘录能说明机制或限制的关键行；时间单位均为 ms。</p>
+<p>完整 102 行（51 项单核 + 51 项多核）见主仓库根目录的<a href="https://github.com/coperlm/CodeBasedZKPwithVOLEitH/blob/main/PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-02.md">机制级性能优化前后报告</a>。本节只摘录能说明机制或限制的关键行；时间单位均为 ms。</p>
 <h3 id="91-总体计数"><a class="header" href="#91-总体计数">9.1 总体计数</a></h3>
 <div class="table-wrapper">
 <table>
@@ -4583,7 +4580,7 @@ black_box(verified)
 <li>RE cache pointer 稳定、canonical 内容可验证、变异表被拒绝，<code>c=9</code> 返回 owned table；</li>
 <li>benchmark-script 测试扩展到 12 个，新增 51 项、environment drift、speedup 表和 run fingerprint 检查。</li>
 </ul>
-<p>根目录<a href="../../PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-02.html">完整报告</a>记录的当次验收为：</p>
+<p>主仓库根目录<a href="https://github.com/coperlm/CodeBasedZKPwithVOLEitH/blob/main/PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-02.md">完整报告</a>记录的当次验收为：</p>
 <pre><code class="language-text">cargo test --locked --release: 117 passed, 0 failed, 10 ignored
 just test-no-hw:              117 passed, 0 failed, 10 ignored
 just script-tests:             12 passed
@@ -4675,7 +4672,7 @@ just OUT_DIR="$RUN_DIR" \
 <p>两者逐 byte 相同，SHA-256 均为：</p>
 <pre><code class="language-text">c971dec55454fd1698716975d6a37735b1231a7c3ab6d8a63cb805eb47f07d40
 </code></pre>
-<p>补写本章之前，<code>git diff --binary HEAD | sha256sum</code> 也得到同一 hash。这说明单核、多核使用了完全相同的九文件源码状态，且审查对象就是当时的当前 diff，而不是事后手工拼接的摘要。根目录的<a href="../../PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-03.html">进一步性能优化报告</a>和本节是在测量完成后加入的文档，不改变 benchmark 二进制；加入文档后，整个工作树的 hash 自然不再等于上述源码 patch hash。</p>
+<p>补写本章之前，<code>git diff --binary HEAD | sha256sum</code> 也得到同一 hash。这说明单核、多核使用了完全相同的九文件源码状态，且审查对象就是当时的当前 diff，而不是事后手工拼接的摘要。主仓库根目录的<a href="https://github.com/coperlm/CodeBasedZKPwithVOLEitH/blob/main/PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-08-03.md">进一步性能优化报告</a>和本节是在测量完成后加入的文档，不改变 benchmark 二进制；加入文档后，整个工作树的 hash 自然不再等于上述源码 patch hash。</p>
 <p>若后续重新生成 <code>diff.txt</code>，必须同时记录生成命令、HEAD 和 SHA-256；否则应优先引用 benchmark 保存的 <code>source-worktree.patch</code>，因为后者与 binary SHA、CPU 环境和 Criterion baseline 位于同一个运行目录。</p>
 <h3 id="132-九文件-diff-的职责边界"><a class="header" href="#132-九文件-diff-的职责边界">13.2 九文件 diff 的职责边界</a></h3>
 <div class="table-wrapper">
@@ -4728,7 +4725,7 @@ $$</p>
 <tr><th>论文锚点</th><th>PDF 原文边界</th><th>当前 diff 审查</th><th>结论</th></tr>
 </thead>
 <tbody>
-<tr><td>Theorem 1，PDF p.17</td><td>degree-$d$ relation；soundness error 上界为 $1/p^{r\tau}+d</td><td>S_\Delta</td><td>^{-1}$</td></tr>
+<tr><td>Theorem 1，PDF p.17</td><td>degree-$d$ relation；soundness error 上界为 $1/p^{r\tau}+d\lvert S_\Delta\rvert^{-1}$</td><td><code>protocol_dd_rep.rs</code>、<code>security.rs</code> 未改；只替换相同域乘法的执行方式</td><td>没有新增不符</td></tr>
 <tr><td>Table 2，PDF p.22</td><td>128-bit 列固定 $n=1280,c=8,p=2,q=2^8,\tau=16,n_e=4096,k_e=3328,t_e=64$</td><td><code>TREE_N=1280</code>、<code>C=8</code>、<code>FAEST_128F_TAU=16</code> 与 McEliece 4096/3328/64 未改</td><td>没有新增不符</td></tr>
 <tr><td>Tables 3–5，PDF pp.23–27</td><td>Ring/Group/FDABS 的<strong>签名大小公式表</strong></td><td>diff 没改序列化、wire 或 size formula；新增数据是本机运行时间</td><td>不能把 runtime 表称为论文原表，但不存在参数偷换</td></tr>
 <tr><td>Table 4，PDF p.25</td><td>Group size $2^5$ 的 published 数值为 49.60，表头单位写作 <code>KB</code></td><td>仓库按 1024 bytes/KiB 得到的正文一致公式为 50.60 KiB，相关披露仍保留</td><td>这是既有论文/公式及单位口径差异，不是本 diff 引入</td></tr>
@@ -4931,7 +4928,7 @@ just speed-table
 <li>冻结的 51 项 Atomic Criterion schema 显式固定 <code>ChosenScope256</code>，metadata 与生成表也明确写出该 profile。若未来要把两个 profile 都纳入 Atomic 表，必须同时升级 <code>bench_table.py</code>、完整性测试、历史 schema 编号和文档，不能悄悄多加几行。</li>
 <li><code>benches/paper_benchmarks.rs</code> 约 425–995 行仍保留早期粗粒度 suite，但 canonical <code>just bench-single/parallel</code> 强制 <code>BENCH_SUITE=atomic</code>，这些函数会在构造昂贵 fixture 前返回；源码已标为 legacy/dead，当前没有性能入口。<code>BENCH_FILTER=</code> 只取消 Atomic 名称过滤，不会错误地重新启用它们。</li>
 <li><code>just bench-gf128</code> 和 <code>just bench-matrix-prg</code> 是门禁后的机制诊断入口，但仍使用 Criterion 的 microbenchmark 口径，不具备端到端速度表的完整 source-patch/跨轮发布校验；第 14.4 节只用后者排除明显回退，不把它提升为最终应用性能表。</li>
-<li><code>docs/工程优化PERFORMANCE_OPTIMIZATION_REPORT_CN_2026-07-10.md</code> 的 §8.4、<code>docs/[历史遗留]最终性能与优化总结_20260709.md</code>、模块 12/<code>原始数据.txt</code> 的原始日志仍包含裸 <code>perf stat</code>、旧 binary 或直接 Criterion 历史命令。模块 11/12 已加现行 <code>just</code> 入口或历史免责声明；原始日志保留作为证据，不是当前入口。</li>
+<li>主仓库历史文档及附录 B（模块 12）的原始日志仍包含裸 <code>perf stat</code>、旧 binary 或直接 Criterion 历史命令。附录 A/B 已加现行 <code>just</code> 入口与历史免责声明；原始日志仅作历史归档，不是当前复现入口。</li>
 <li>固定的第三方 <code>faest-ref/bench.sh</code> 属于上游子模块且根仓库从不调用；它还把 <code>git_commit</code> 错填成 timestamp，不能作为本 artifact 的发布证据。此次不修改 pinned submodule，只在最终遗留清单中排除它。</li>
 </ol>
 <p>上述遗留都不会被当前公开 recipe 静默调用。前两项是真正的功能/比较边界，最终投稿前应当补齐或从主张中降级，而不是仅修改文案；其余项要么是诊断口径，要么是明确隔离的历史/第三方材料。</p>

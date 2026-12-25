@@ -57,7 +57,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
+            window.path_to_searchindex_js = "searchindex-c6d2f443.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-8254c68d.js"></script>
@@ -198,7 +198,7 @@
                     <main>
                         <h1 id="模块十当前最终版本完整性能测试报告commit-3fba5de"><a class="header" href="#模块十当前最终版本完整性能测试报告commit-3fba5de">模块十：当前最终版本完整性能测试报告（commit <code>3fba5de</code>）</a></h1>
 <blockquote>
-<p><strong>权威实测基准（Clean Commit）。</strong> 本章所有数据均在干净工作树（<code>git_worktree_dirty=false</code>）、无无关后台负载的固定硬件环境下，由主仓库 <code>just bench-both</code>（51 项 canonical Atomic Criterion 基准）与 <code>just speed-table-both</code>（13 组端到端签名/验证与线材体积对比）直接采集生成。两种估计量（Criterion 分布中位数 <code>median.point_estimate</code> 与端到端 10 次对称去极值均值）分表列出，严格区分，不混用。</p>
+<p><strong>权威实测基准（Clean Commit）。</strong> 本章所有数据均在干净工作树（<code>git_worktree_dirty=false</code>）、无无关后台负载的固定硬件环境下，由主仓库 <code>just bench-both</code>（51 项 canonical Atomic Criterion 基准）与 <code>just speed-table-both</code>（13 组端到端签名/验证与规范序列化体积对比）直接采集生成。两种估计量（Criterion 分布中位数 <code>median.point_estimate</code> 与端到端 10 次对称去极值均值）分表列出，严格区分，不混用。</p>
 </blockquote>
 <h2 id="一测试环境与构建取证"><a class="header" href="#一测试环境与构建取证">一、测试环境与构建取证</a></h2>
 <div class="table-wrapper">
@@ -295,13 +295,13 @@
 </ol>
 </blockquote>
 <hr>
-<h2 id="三13-组端到端签名验证速度与线材体积对比just-speed-table-both"><a class="header" href="#三13-组端到端签名验证速度与线材体积对比just-speed-table-both">三、13 组端到端签名/验证速度与线材体积对比（<code>just speed-table-both</code>）</a></h2>
+<h2 id="三13-组端到端签名验证速度与规范签名体积对比just-speed-table-both"><a class="header" href="#三13-组端到端签名验证速度与规范签名体积对比just-speed-table-both">三、13 组端到端签名/验证速度与规范签名体积对比（<code>just speed-table-both</code>）</a></h2>
 <p>本节覆盖完整在线路径：<strong>Sign</strong> 包含 FAEST <code>vole_commit</code>、关系证明、grinding、<code>bavc_open</code> 与规范序列化编码；<strong>Verify</strong> 从字节串出发，包含规范解码、FAEST <code>vole_reconstruct</code>、Fiat-Shamir 校验与关系验证。每项重复 10 次，去掉最高与最低各 1 次后取中间 8 次均值（symmetric trimmed mean）。</p>
 <h3 id="31-关系规模与单核-vs-全核端到端加速比汇总"><a class="header" href="#31-关系规模与单核-vs-全核端到端加速比汇总">3.1 关系规模与单核 vs. 全核端到端加速比汇总</a></h3>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th style="text-align: left">方案 <code>[Implemented]</code></th><th style="text-align: left">参数配置</th><th style="text-align: right">见证 $l$<br><code>[Formula]</code></th><th style="text-align: right">约束 $t$<br><code>[Formula]</code></th><th style="text-align: right">次数 $d$</th><th style="text-align: right">单核 Sign<br><code>[Measured]</code></th><th style="text-align: right">全核 Sign<br><code>[Measured]</code></th><th style="text-align: right">Sign 加速比</th><th style="text-align: right">单核 Verify<br><code>[Measured]</code></th><th style="text-align: right">全核 Verify<br><code>[Measured]</code></th><th style="text-align: right">Verify 加速比</th><th style="text-align: right">规范线材体积<br><code>[Measured]</code></th></tr>
+<tr><th style="text-align: left">方案 <code>[Implemented]</code></th><th style="text-align: left">参数配置</th><th style="text-align: right">见证 $l$<br><code>[Formula]</code></th><th style="text-align: right">约束 $t$<br><code>[Formula]</code></th><th style="text-align: right">次数 $d$</th><th style="text-align: right">单核 Sign<br><code>[Measured]</code></th><th style="text-align: right">全核 Sign<br><code>[Measured]</code></th><th style="text-align: right">Sign 加速比</th><th style="text-align: right">单核 Verify<br><code>[Measured]</code></th><th style="text-align: right">全核 Verify<br><code>[Measured]</code></th><th style="text-align: right">Verify 加速比</th><th style="text-align: right">规范签名体积<br><code>[Measured]</code></th></tr>
 </thead>
 <tbody>
 <tr><td style="text-align: left"><strong>ReSolveD+</strong></td><td style="text-align: left"><code>n=453, c=3</code></td><td style="text-align: right">453</td><td style="text-align: right">453</td><td style="text-align: right">3</td><td style="text-align: right">10.013 ms</td><td style="text-align: right">18.344 ms</td><td style="text-align: right">0.55×</td><td style="text-align: right">7.101 ms</td><td style="text-align: right">10.673 ms</td><td style="text-align: right">0.67×</td><td style="text-align: right"><strong>3.08 KiB</strong></td></tr>
@@ -323,9 +323,9 @@
 <h3 id="32-核心结论解读"><a class="header" href="#32-核心结论解读">3.2 核心结论解读</a></h3>
 <ol>
 <li><strong>单核延迟表现优异</strong>：固定单个 P-core 下，ReSolveD+ 签名仅 <strong>10.0 ms</strong>、验签 <strong>7.1 ms</strong>（规范签名 3,159 字节 = 3.08 KiB）；深度 $\ell=5$（32 成员）的 RingSig / FDABS 签名约 <strong>67–68 ms</strong>、验签 <strong>38–40 ms</strong>；深度 $\ell=10$（1024 成员）的 RingSig / FDABS 签名约 <strong>123–124 ms</strong>、验签 <strong>68–71 ms</strong>。</li>
-<li><strong>多核单次延迟加速显著</strong>：在 16 线程并行下，大规模关系（RingSig / Scope-LRS / FDABS / Batch Scope-LRS）的单次签名获得 <strong>3.3×–4.3×</strong> 加速、验签获得 <strong>2.7×–3.4×</strong> 加速，使 $\ell=10$ 的 RingSig / FDABS 签名降至 <strong>31.5–32.2 ms</strong>、验签降至 <strong>22.2–23.4 ms</strong>。ReSolveD+ 因矩阵与约束规模极小（$n=453, l=453$），单核已仅 10 ms，多线程同步与混合核调度开销反而大于计算收益（0.55×），生产部署应固定单线程。</li>
-<li><strong>Scope-LRS <code>ChosenScope256</code> 几乎零额外耗时</strong>：相比 <code>TrustedScope128</code>，采用完整 256-bit digest 派生 AES key/IV 的 <code>ChosenScope256</code> 消除了 128-bit 截断种子的直接生日碰撞瓶颈，同时端到端耗时与线材体积（35.06 / 60.08 KiB）几乎完全持平；Batch Scope-LRS（$N=10$）将单条均摊体积从 35.06 KiB 降至 <strong>30.66 KiB</strong>（节省约 12.5%）。</li>
-<li><strong>安全加固零显著回归</strong>：本次提交（<code>3fba5de</code>）补齐 VOLE <code>v_rows</code>/域向量与 GroupSig 临时 witness 零化、并将 <code>ring_witness</code> 切换为恒定时间哈希后，端到端与 Atomic 性能均保持在同量级最优区间。</li>
+<li><strong>多核单次延迟加速与混合核调度效应</strong>：在 16 线程并行下，大规模关系（RingSig / Scope-LRS / FDABS / Batch Scope-LRS）的单次签名获得 <strong>3.3×–4.3×</strong> 加速、验签获得 <strong>2.7×–3.4×</strong> 加速，使 $\ell=10$ 的 RingSig / FDABS 签名降至 <strong>31.5–32.2 ms</strong>、验签降至 <strong>22.2–23.4 ms</strong>。相对地，小规模任务（如 ReSolveD+ 仅 $n=453$，以及 <code>RingSig ell=5 Context</code> 仅 16 对叶子低于 <code>TREE_PAR_MIN_PAIRS=32</code> 并行阈值）在全核不绑核模式下会受 i5-13500H 混合架构 E-core 调度与线程同步开销影响而略慢于固定单 P-core，属预期现象。</li>
+<li><strong>Scope-LRS <code>ChosenScope256</code> 几乎零额外耗时</strong>：相比 <code>TrustedScope128</code>，采用完整 256-bit digest 派生 AES key/IV 的 <code>ChosenScope256</code> 消除了 128-bit 截断种子的直接生日碰撞瓶颈，同时端到端耗时与规范签名体积（35.06 / 60.08 KiB）几乎完全持平；Batch Scope-LRS（$N=10$）将单条均摊体积从 35.06 KiB 降至 <strong>30.66 KiB</strong>（节省约 12.5%）。</li>
+<li><strong>表二与表三的口径差异与安全加固验证</strong>：表二（Criterion 3s 热身中位数）与表三（10 次含 <code>to_bytes</code>/<code>from_bytes</code> 编解码的对称去极值均值）存在 1–5 ms 的正常口径与 <code>w_grind=8</code> 随机采样方差差异。本次提交（<code>3fba5de</code>）补齐 VOLE <code>v_rows</code>/域向量与 GroupSig 临时 witness 零化、并将 <code>ring_witness</code> 切换为恒定时间哈希后，整体性能保持在同量级最优区间。</li>
 </ol>
 <blockquote>
 <p>复现命令：在主仓库干净工作树下执行 <code>just bench-both</code>（约 20 分钟）与 <code>just speed-table-both</code>（约 1 分钟）即可复现本章全部表格与原始日志。</p>
