@@ -480,6 +480,6 @@ Verifier:
 | 安全属性 | 实现机制 |
 |---------|---------|
 | 零知识性 | VOLE 校正子 $w \oplus u$ 隐藏 witness；盲化系数 $\tilde{a}\_j$ 隐藏多项式系数 |
-| 可靠性 | 论文定理 1 的界为 $1/p^{r\tau}+d/|S\_\Delta|$；当前 `F128b` 参数的具体数值和 grinding 说明见模块八 |
+| 可靠性 | 论文定理 1 的界为 $1/p^{r\tau}+d/\lvert S_\Delta\rvert$；当前 `F128b` 参数的具体数值和 grinding 说明见模块八 |
 | 非交互性 | Fiat-Shamir 变换将 Verifier 的随机挑战替换为 Keccak-256 派生值 |
 | transcript 绑定 | 带标签吸收、域分离和确定性重算；哈希抗碰撞假设属于安全模型 |
