@@ -6,7 +6,7 @@
 
 论文为 Ying Ouyang、Deng Tang、Yanhong Xu，*Code-Based Zero-Knowledge from VOLE-in-the-Head and Their Applications: Simpler, Faster, and Smaller*，ASIACRYPT 2024，LNCS 15488，2025，DOI: [10.1007/978-981-96-0935-2_14](https://doi.org/10.1007/978-981-96-0935-2_14)。
 
-当前版本实现了关系证明、在线签名/验证及其序列化格式。其中，群签名的成员注册、开封和撤销，以及 FDABS 的属性机构、注册、更新和撤销流程属于完整系统的管理功能，后续可在现有签名验证接口上继续扩展。代码类型 `F128b` 对应数学有限域 $\mathbb F_{2^{128}}$；完整实现边界见仓库根目录的 `LIMITATIONS.md`。
+当前版本完整实现了四类论文应用（ReSolveD+、RingSig、GroupSig、FDABS）及两类工程扩展（Scope-LRS、Batch Scope-LRS）的在线零知识证明、规范序列化格式与研究型内存生命周期（含 RingSig `Setup/KeyGen/Context/Sign/Verify`、GroupSig `GSetup/GKey/GSign/GVerify/GOpen`、FDABS `Setup/Issue/EpochInfo/Sign/Verify/UpdateRevoke` 以及 Scope-LRS `Link`）。代码类型 `F128b` 对应数学有限域 $\mathbb F_{2^{128}}$；完整实现边界与局限声明见主仓库根目录的 `LIMITATIONS.md`。
 
 ## 证明对象的共同形式
 
@@ -39,12 +39,12 @@ $$
 | [6_基础应用层签名](./6_基础应用层签名.md) | ReSolveD+ 与论文环签名关系 |
 | [7_高级应用层签名](./7_高级应用层签名.md) | GroupSig、FDABS 与 Scope-LRS 工程扩展 |
 | [8_参数优化与基准测试](./8_参数优化与基准测试.md) | soundness 计算、序列化和实验口径 |
-| [9_创新点对接](./9_创新点对接.md) | 论文/实现差异与当前边界 |
-| [10_原始数据](./10_原始数据.md) | 当前实验记录的参数与结果索引 |
-| [11_代码2.0](./11_代码2.0.md) | 单核 Atomic 阶段历史性能快照 |
-| [12_新版变更](./12_新版变更.md) | 单核/多核历史数据与原始 Criterion 日志整理 |
-| [13_完整生命周期与原子阶段基准演进](./13_完整生命周期与原子阶段基准演进.md) | 从 Sign/Verify 到 Setup、Open、Update/Revoke 等 44–51 项阶段的版本演进 |
-| [14_基准可信度与性能优化演进](./14_基准可信度与性能优化演进.md) | `03a8be9` 至 `93b42e1` 的报告可信度、缓存/并行机制和受控 A/B 对比 |
+| [9_创新点对接](./9_创新点对接.md) | 关键实现与后续研究方向 |
+| [10_原始数据](./10_原始数据.md) | **当前最终版本（`3fba5de`）51 项 Atomic 与 13 组端到端完整性能报告** |
+| [11_代码2.0](./11_代码2.0.md) | 附录 A：早期单核 Atomic 阶段历史性能快照 |
+| [12_新版变更](./12_新版变更.md) | 附录 B：早期 Criterion 历史日志归档 |
+| [13_完整生命周期与原子阶段基准演进](./13_完整生命周期与原子阶段基准演进.md) | 附录 C：从 Sign/Verify 到完整生命周期与 51 项 Atomic 的演进 |
+| [14_基准可信度与性能优化演进](./14_基准可信度与性能优化演进.md) | 附录 D：`03a8be9` 至 `93b42e1` 的报告可信度、缓存/并行与 SIMD 演进 |
 
 Scope-LRS 与 batch Scope-LRS 为本仓库在论文方案基础上的工程扩展；其设计和数据在模块七、模块十中单独说明。
 

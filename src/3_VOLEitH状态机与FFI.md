@@ -52,15 +52,16 @@ src/
 
 `FaestParamset` — FAEST 参数集（对应 C 的 `faest_paramset_t`）
 
-| Rust 字段 | C 偏移 | 含义 |
+| Rust 字段 | C 偏移（字节） | 含义 |
 |-----------|--------|------|
-| `lambda` | `offset 0` | 安全参数（128/192/256） |
-| `tau` | `offset 2` | 平行 GGM 树数量（16 / 10） |
-| `w_grind` | `offset 3` | Grinding 安全比特数 |
-| `t_open` | `offset 4` | 打开的树数量 |
-| `k` | `offset 8` | 树深度参数 |
-| `tau0, tau1` | `offset 9-10` | 不同深度树的数量 |
-| `big_l` | `offset 11` | 叶子总数 |
+| `lambda: u16` | `0` | 安全参数（128/192/256） |
+| `tau: u8` | `2` | 并行 GGM 树数量（16 / 10） |
+| `w_grind: u8` | `3` | Grinding 零尾比特数（8） |
+| `t_open: u16` | `4` | BAVC 允许打开的 GGM 树节点总数上限（`T_open`） |
+| `l: u16` | `6` | FAEST OWF 电路见证长度字段 |
+| `k: u16` | `8` | 树深度参数 |
+| `tau0: u8`, `tau1: u8` | `10`, `11` | 不同深度（`k-1` / `k`）树的数量 |
+| `big_l: u32` | `12` | 所有树的叶子总数 `L`（4 字节对齐） |
 
 `Bavc` — BAVC 承诺状态（对应 C 的 `bavc_t`）
 
@@ -126,14 +127,23 @@ extern "C" {
 
 ```rust
 pub struct FaestVoleCommitmentState {
-    bavc: Bavc,               // 裸 C 结构体（含裸指针）
-    params: Box<FaestParamset>, // 堆分配的参数集
+    bavc: Bavc,                        // 裸 C 结构体（含裸指针）
+    params: Box<FaestParamset>,        // 堆分配的参数集
+    opened_challenge: Option<[u16; 32]>, // 成功打开后的挑战索引
 }
 
 impl Drop for FaestVoleCommitmentState {
     fn drop(&mut self) {
         if /* 任一指针非空 */ {
-            unsafe { bavc_clear(&mut self.bavc); }
+            unsafe {
+                if let Some(ref decoded) = self.opened_challenge {
+                    // 仅对未打开路径和叶子种子执行显式零化后释放
+                    cbzk_bavc_zeroize_unopened_and_clear(&mut self.bavc, &*self.params, decoded.as_ptr());
+                } else {
+                    // 未完成打开时对整棵树执行全量显式零化后释放
+                    cbzk_bavc_zeroize_and_clear(&mut self.bavc, &*self.params);
+                }
+            }
             // 清空所有指针
         }
     }
@@ -141,7 +151,7 @@ impl Drop for FaestVoleCommitmentState {
 ```
 
 - `params` 使用 `Box<FaestParamset>` 堆分配，确保 `vole_commit` 写入时指针稳定性
-- `Drop` trait 在对象销毁时调用 `bavc_clear` 释放 C 侧堆内存
+- `Drop` trait 在对象销毁时通过 `faest_abi.c` 中的 `cbzk_bavc_zeroize_*` 显式零化秘密种子/路径，再调用 `bavc_clear` 释放 C 侧堆内存
 - 双重 null 检查防止重复释放
 
 #### 3.3.2 行指针数组的拼接

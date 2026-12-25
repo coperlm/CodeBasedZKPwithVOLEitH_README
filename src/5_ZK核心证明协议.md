@@ -397,10 +397,10 @@ pub fn f128_challenges_from_seed(seed: [u8; 32], count: usize) -> Vec<F128b> {
 ```
 
 双层展开设计：
-1. Keccak-256 从 absorb 数据中压缩出 256-bit 种子
-2. ChaCha20 PRG 将种子扩展为任意长度的挑战值序列
+1. Keccak-256 将全部吸收的 transcript 帧压缩为 256-bit 确定性种子；
+2. `ChaCha20Rng` 作为流式 PRG，将种子扩展为任意长度的 $\mathbb{F}_{2^{128}}$ 挑战向量或字节流。
 
-这样设计的原因是：如果直接使用 Keccak-256 的 XOF 模式（如 SHAKE256），每次 squeeze 都需要重新处理 absorb 数据。而 ChaCha20 的 keyed PRG 模式可以在固定时间内的任意长度展开，更适合大量挑战值的生成。
+采用 Keccak-256 + ChaCha20 组合（而非直接使用 SHAKE256 XOF）是工程吞吐与接口解耦的权衡：Keccak-256 负责单次确定性摘要压缩，ChaCha20 在生成上万个随机域元素（如 FDABS/RingSig/Batch Scope-LRS 的海量挑战 $\chi_i$）时具备极高的字节吞吐率。
 
 `challenge_bytes(count)` — 通用字节挑战：
 
@@ -448,15 +448,14 @@ Prover:
    - 生成 root_key, iv → faest_vole_commit() → (u, v, BAVC_state)
    - Fiat-Shamir 挑战 1: absorb(statement, commitment_hash, iv, consistency_c) → challenge_1
    - 哈希 VOLE: u_tilde = H(challenge_1, u), v_tilde = H(challenge_1, v)
-   
-2. 约束系统阶段
-   - 构建约束: g_i(X) = 0 的 ANF 表示
-   - 计算 χ' (chi_prime): χ'_j = Σ χ_i · b_{i,j}
-   
-3. Π^t_{dD-Rep} 协议
+
+2. Witness 承诺与关系挑战派生
    - 承诺: corr = w ⊕ u → CommitmentMessage
-   - Fiat-Shamir 挑战 2: absorb(..., u_tilde, v_tilde, corr) → relation_seed → χ_i
-   - 响应: respond_resolved_plus_implicit → ProofMessage
+   - Fiat-Shamir 挑战 2: absorb(..., u_tilde, v_tilde, corr) → relation_seed → χ_1, ..., χ_t
+
+3. 隐式约束聚合与 Π^t_{dD-Rep} 响应
+   - 基于 χ_i 聚合计算 χ' (chi_prime): χ'_j = Σ χ_i · b_{i,j} 与 const_term
+   - 响应: respond_resolved_plus_implicit / respond_advanced_implicit → ProofMessage (blinded_coeffs)
    
 4. 打开阶段
    - Fiat-Shamir 挑战 3: absorb(relation_seed, proof_coeffs, counter) → opening_challenge
