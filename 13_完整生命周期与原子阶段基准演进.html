@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>模块十三：从签名/验证到完整生命周期与原子阶段基准</title>
+        <title>附录 C：从签名/验证到完整生命周期与原子阶段基准演进</title>
 
 
         <!-- Custom HTML head -->
@@ -57,10 +57,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57bf697a.js";
+            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-86594551.js"></script>
+        <script src="toc-8254c68d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -201,7 +201,7 @@
 <p><strong>历史版本与测量口径说明。</strong> 本章记录的不是一次单独 commit 中完成的改造，而是三个连续版本所构成的演进链：<code>11a5bd1c62eee66878fafc0991f8250cde7756f5</code> 提供主要以 <code>Sign/Verify</code> 为中心的基线，<code>4f85af8168f3764d77dbc34179aff1b70b803703</code> 引入生命周期 API 与粗粒度 Setup 测量，<code>a3fd46203ab7d9dc5e0795e50146e4b25fd061d2</code> 再将其拆分成可独立测量的 Atomic 阶段。不同 commit 的结果不应脱离 CPU affinity、Rayon worker、Criterion 估计量和 timed region 直接混合比较。</p>
 </blockquote>
 <h2 id="一比较目标与正确的版本边界"><a class="header" href="#一比较目标与正确的版本边界">一、比较目标与正确的版本边界</a></h2>
-<p>用户给出的 <code>4f85af8...</code> 是正确存在的 commit，提交信息为：</p>
+<p>基线演化中的关键中间节点 <code>4f85af8...</code> 的提交信息为：</p>
 <pre><code class="language-text">4f85af8168f3764d77dbc34179aff1b70b803703
 新增 PQCleanForCodeBasedZKP 子模块及其相关配置，完善setup等阶段
 </code></pre>

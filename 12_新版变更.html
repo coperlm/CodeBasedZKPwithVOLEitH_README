@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>模块十二：新版变更与历史性能数据</title>
+        <title>附录 B：早期 Criterion 日志归档</title>
 
 
         <!-- Custom HTML head -->
@@ -57,10 +57,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57bf697a.js";
+            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-86594551.js"></script>
+        <script src="toc-8254c68d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -204,8 +204,8 @@
 <li>补全 sign和verify以外的步骤，从零知识关系升级为完整签名</li>
 <li>进一步的性能优化</li>
 </ol>
-<p>根据您提供的 Criterion 性能测试日志（取 <code>[low, median, high]</code> 中的中位数 median 值），我为您整理成了与图中格式一致的 Markdown 表格。</p>
-<p>注：所有时间的单位均为 <strong>ms (毫秒)</strong>。日志中未包含 <code>ReSolveD+</code> 和 <code>Batched Scope-LRS</code> 的具体运行耗时（仅包含 Setup 和线材大小信息），因此在表格中以 <code>—</code> 表示。</p>
+<p>本节归档早期 Criterion 性能测试日志（提取 <code>[low, median, high]</code> 中的中位数 median）的历史整理表。</p>
+<p>注：所有时间的单位均为 <strong>ms (毫秒)</strong>。当时该批日志尚未纳入 <code>ReSolveD+</code> 和 <code>Batched Scope-LRS</code> 的 Atomic 阶段计时，因此在表格中以 <code>—</code> 表示。当前最新 51 项完整实测结果请直接阅读模块十。</p>
 <div class="table-wrapper">
 <table>
 <thead>

@@ -58,10 +58,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57bf697a.js";
+            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-86594551.js"></script>
+        <script src="toc-8254c68d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -201,7 +201,7 @@
 <p>本文档说明本项目如何将 VOLE-in-the-Head 零知识证明用于 ReSolveD+、环签名、群签名和属性基签名：从有限域与矩阵运算出发，经由 VOLEitH 证明协议，最终形成可运行的签名与验证流程。</p>
 <h2 id="论文与实现的关系"><a class="header" href="#论文与实现的关系">论文与实现的关系</a></h2>
 <p>论文为 Ying Ouyang、Deng Tang、Yanhong Xu，<em>Code-Based Zero-Knowledge from VOLE-in-the-Head and Their Applications: Simpler, Faster, and Smaller</em>，ASIACRYPT 2024，LNCS 15488，2025，DOI: <a href="https://doi.org/10.1007/978-981-96-0935-2_14">10.1007/978-981-96-0935-2_14</a>。</p>
-<p>当前版本实现了关系证明、在线签名/验证及其序列化格式。其中，群签名的成员注册、开封和撤销，以及 FDABS 的属性机构、注册、更新和撤销流程属于完整系统的管理功能，后续可在现有签名验证接口上继续扩展。代码类型 <code>F128b</code> 对应数学有限域 $\mathbb F_{2^{128}}$；完整实现边界见仓库根目录的 <code>LIMITATIONS.md</code>。</p>
+<p>当前版本完整实现了四类论文应用（ReSolveD+、RingSig、GroupSig、FDABS）及两类工程扩展（Scope-LRS、Batch Scope-LRS）的在线零知识证明、规范序列化格式与研究型内存生命周期（含 RingSig <code>Setup/KeyGen/Context/Sign/Verify</code>、GroupSig <code>GSetup/GKey/GSign/GVerify/GOpen</code>、FDABS <code>Setup/Issue/EpochInfo/Sign/Verify/UpdateRevoke</code> 以及 Scope-LRS <code>Link</code>）。代码类型 <code>F128b</code> 对应数学有限域 $\mathbb F_{2^{128}}$；完整实现边界与局限声明见主仓库根目录的 <code>LIMITATIONS.md</code>。</p>
 <h2 id="证明对象的共同形式"><a class="header" href="#证明对象的共同形式">证明对象的共同形式</a></h2>
 <p>应用层最终都把待证明语句写成</p>
 <p>$$
@@ -229,12 +229,12 @@ $$</p>
 <tr><td><a href="#模块六基础应用层resolved-与环签名">6_基础应用层签名</a></td><td>ReSolveD+ 与论文环签名关系</td></tr>
 <tr><td><a href="#模块七高级应用层群签名fdabs-与-scope-lrs">7_高级应用层签名</a></td><td>GroupSig、FDABS 与 Scope-LRS 工程扩展</td></tr>
 <tr><td><a href="#模块八参数配置工程优化与基准测试安全分析与性能报告">8_参数优化与基准测试</a></td><td>soundness 计算、序列化和实验口径</td></tr>
-<tr><td><a href="#模块九关键实现与后续方向">9_创新点对接</a></td><td>论文/实现差异与当前边界</td></tr>
-<tr><td><a href="#模块十性能测试结果">10_原始数据</a></td><td>当前实验记录的参数与结果索引</td></tr>
-<tr><td><a href="#模块1120-原子阶段性能测试结果单核">11_代码2.0</a></td><td>单核 Atomic 阶段历史性能快照</td></tr>
-<tr><td><a href="#模块十二新版变更与历史性能数据">12_新版变更</a></td><td>单核/多核历史数据与原始 Criterion 日志整理</td></tr>
-<tr><td><a href="#模块十三从签名验证到完整生命周期与原子阶段基准">13_完整生命周期与原子阶段基准演进</a></td><td>从 Sign/Verify 到 Setup、Open、Update/Revoke 等 44–51 项阶段的版本演进</td></tr>
-<tr><td><a href="#模块十四从-03a8be9-到-93b42e1-的基准可信度与性能优化演进">14_基准可信度与性能优化演进</a></td><td><code>03a8be9</code> 至 <code>93b42e1</code> 的报告可信度、缓存/并行机制和受控 A/B 对比</td></tr>
+<tr><td><a href="#模块九关键实现与后续方向">9_创新点对接</a></td><td>关键实现与后续研究方向</td></tr>
+<tr><td><a href="#模块十当前最终版本完整性能测试报告commit-3fba5de">10_原始数据</a></td><td><strong>当前最终版本（<code>3fba5de</code>）51 项 Atomic 与 13 组端到端完整性能报告</strong></td></tr>
+<tr><td><a href="#模块1120-原子阶段性能测试结果单核">11_代码2.0</a></td><td>附录 A：早期单核 Atomic 阶段历史性能快照</td></tr>
+<tr><td><a href="#附录-b早期-criterion-日志归档">12_新版变更</a></td><td>附录 B：早期 Criterion 历史日志归档</td></tr>
+<tr><td><a href="#模块十三从签名验证到完整生命周期与原子阶段基准">13_完整生命周期与原子阶段基准演进</a></td><td>附录 C：从 Sign/Verify 到完整生命周期与 51 项 Atomic 的演进</td></tr>
+<tr><td><a href="#模块十四从-03a8be9-到-93b42e1-的基准可信度与性能优化演进">14_基准可信度与性能优化演进</a></td><td>附录 D：<code>03a8be9</code> 至 <code>93b42e1</code> 的报告可信度、缓存/并行与 SIMD 演进</td></tr>
 </tbody>
 </table>
 </div>
@@ -466,7 +466,7 @@ fn test_streaming_matrix_is_deterministic() {
 <p>本模块介绍上层关系实际使用的两类编码型对象。它们提供的是代数关系和求值接口；安全性结论仍需回到相应的编码问题和完整方案证明：</p>
 <ol>
 <li>AFS 哈希关系：由 regular encoding 和二元矩阵乘法构成，用于把输入关系写成低次数布尔多项式。</li>
-<li>McEliece 相关关系：GroupSig 用两个公开矩阵和正则噪声构造两个密文确实加密同一身份的可证明关系。论文 §5.3、式 (19) 的完整方案另含密钥生成与开封算法。</li>
+<li>McEliece 相关关系：GroupSig 基于固定版本的 PQClean <code>[4096,3328,64]</code> Goppa 后端（<code>pqclean_mceliece.rs</code>），由两个独立公钥派生系统形式生成矩阵 $G_1, G_2 = [T; I]$，配合正则噪声构造同一身份的双密文可证明关系，并支持群管理员调用 Patterson 译码完成 <code>GOpen</code> 身份追踪。</li>
 </ol>
 <h2 id="二afs-哈希函数afs_hashrs"><a class="header" href="#二afs-哈希函数afs_hashrs">二、AFS 哈希函数：<code>afs_hash.rs</code></a></h2>
 <h3 id="21-数学定义"><a class="header" href="#21-数学定义">2.1 数学定义</a></h3>
@@ -635,60 +635,20 @@ $$</p>
 <li>$e’_1,e’_2\in\mathbb{F}_2^k$ 是正则噪声种子，$\operatorname{RE}(e’_\theta)$ 是相应的噪声向量。</li>
 </ul>
 <p>消息 $M$ 不作为 $c_1,c_2$ 的明文写入上述关系；它由签名 API 的 statement digest 吸收并绑定到 Fiat-Shamir transcript。</p>
-<h3 id="32-参数配置"><a class="header" href="#32-参数配置">3.2 参数配置</a></h3>
+<h3 id="32-参数配置与-pqclean-goppa-后端pqclean_mceliecers"><a class="header" href="#32-参数配置与-pqclean-goppa-后端pqclean_mceliecers">3.2 参数配置与 PQClean Goppa 后端（<code>pqclean_mceliece.rs</code>）</a></h3>
+<p>当前 GroupSig 使用论文 §5.4 文本一致的 <code>[4096, 3328, 64]</code> 二元 Goppa 码参数，通过固定子模块 <code>PQCleanForCodeBasedZKP</code> 与 <code>src/pqclean_mceliece_abi.c</code> 封装：</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>pub const SYS_T: usize = 96;        // Goppa 码纠错能力
-pub const GFBITS: usize = 13;       // GF(2^13) 的扩展度
-pub const SYS_N: usize = 4608;      // 码长 n
-pub const PK_NROWS: usize = 1248;   // 公钥行数 = n - k = t·m
-pub const PK_NCOLS: usize = 3360;   // 公钥列数 = k
-pub const PK_ROW_BYTES: usize = 420;// 每行的字节数
-pub const PK_BYTES: usize = 524160; // 公钥总字节数 (~512 KB)
+</span>pub const N: usize = 4096;          // 码长 n_e
+pub const K: usize = 3328;          // 信息位长 k_e
+pub const T: usize = 64;            // 纠错能力 t_e
+pub const PUBLIC_KEY_BYTES: usize = 319_488;
+pub const SECRET_KEY_BYTES: usize = 6_568;
 <span class="boring">}</span></code></pre>
-<p>这些常量只用于 <code>mceliece.rs</code> 的测试代码：它调用 <code>pqcrypto-classicmceliece</code> 生成并解析一个 Classic McEliece-460896f 公钥。</p>
-<p>当前 GroupSig 关系使用论文 §5.4 的文本一致参数：$n_e=4096,k_e=3328,t_e=64,c_e=6,k=c_et_e=384$。论文表 4 的 128-bit 行隐含使用 $c_e=8,k=128$，与正文不一致；仓库保留该表作复现，同时将可执行参数与该差异写入 <code>LIMITATIONS.md</code>。</p>
+<p>配合正则噪声参数 $c_e = 6$、$k = c_e t_e = 384$，满足 $n_e = t_e \cdot 2^{c_e} = 4096$。论文表 4 的 128-bit 行隐含使用 $c_e=8, k=128$，与正文公式不一致；主仓库在 <code>just paper-tables</code> 中保留原表作对照，在可执行实现与基准中采用正文一致参数，并在 <code>LIMITATIONS.md</code> 公开披露该差异。</p>
 <h3 id="33-公式-代码映射"><a class="header" href="#33-公式-代码映射">3.3 公式-代码映射</a></h3>
-<h4 id="331-生成矩阵提取"><a class="header" href="#331-生成矩阵提取">3.3.1 生成矩阵提取</a></h4>
-<p>在 <code>run_matrix_validation</code> 测试函数中，公钥的字节流被解析为 $G’$ 矩阵：</p>
-<div class="table-wrapper">
-<table>
-<thead>
-<tr><th>数学符号</th><th>代码中对应</th></tr>
-</thead>
-<tbody>
-<tr><td>公钥字节流 $\text{pk} \in \mathbb{F}_2^{(n-k) \times k}$</td><td><code>pk_bytes: &amp;[u8]</code>（长度 524160）</td></tr>
-<tr><td>$G’$ 矩阵第 $i$ 行</td><td><code>g_prime[i] = BitVec</code>（截取前 <code>PK_NCOLS</code> 位）</td></tr>
-<tr><td>$G’$ 的密度</td><td><code>density ≈ 0.5</code>（验证伪随机性质）</td></tr>
-</tbody>
-</table>
-</div>
-<p>提取过程：</p>
-<pre><code>for row in 0..PK_NROWS:
-    从 pk_bytes 读取连续 PK_ROW_BYTES 字节
-    转为 BitVec
-    截断为 PK_NCOLS 位  →  得到 G'[row]
-</code></pre>
-<h4 id="332-矩阵-向量乘法参考实现"><a class="header" href="#332-矩阵-向量乘法参考实现">3.3.2 矩阵-向量乘法（参考实现）</a></h4>
-<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
-</span><span class="boring">fn main() {
-</span>let mut y = bitvec![u8, Msb0; 0; PK_NCOLS];
-for (row_idx, x_bit) in x.iter().enumerate() {
-    if *x_bit {
-        for col in 0..PK_NCOLS {
-            if g_prime[row_idx][col] {
-                let current = y[col];
-                y.set(col, !current);
-            }
-        }
-    }
-}
-<span class="boring">}</span></code></pre>
-<p>这实现 $y = G’^{\top} \cdot x$（转置乘法），即：</p>
-<ul>
-<li>$x$ 的每个为 1 的位置对应 $G’$ 的一行</li>
-<li>该行所有为 1 的列对输出做 XOR 翻转</li>
-</ul>
+<h4 id="331-系统生成矩阵提取generator_columns"><a class="header" href="#331-系统生成矩阵提取generator_columns">3.3.1 系统生成矩阵提取：<code>generator_columns</code></a></h4>
+<p>PQClean 序列化的是校验矩阵 $H = [I_r \mid T]$（按小端位序存储），而论文随机化 McEliece 加密需要系统生成矩阵 $G = [T; I_k] \in \mathbb{F}_2^{n_e \times k_e}$。<code>pqclean_mceliece::generator_columns</code> 按 $8\times 8$ 字节块将公钥转置为列主序的 <code>Vec&lt;MainBitVec&gt;</code>（<code>Msb0</code> 位序），供 GroupSig 的在线加密与关系求值使用；解密（<code>GOpen</code>）则通过 <code>cbzk_mceliece409664_decrypt</code> 计算伴随式并调用 Patterson 译码恢复明文后零化中间缓冲区。</p>
 <h4 id="333-当前群签名中的可证明密文关系"><a class="header" href="#333-当前群签名中的可证明密文关系">3.3.3 当前群签名中的可证明密文关系</a></h4>
 <p>群签名约束生成函数 <code>build_group_signature_constraints</code> 中将 McEliece 加密拆解为两个部分：</p>
 <p>第一部分 —— 线性组合：$G \cdot \binom{r}{\text{bin}(j)}$</p>
@@ -768,14 +728,14 @@ $$</p>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>特性</th><th>AFS 哈希</th><th>McEliece 加密</th></tr>
+<tr><th>特性</th><th>AFS 哈希</th><th>McEliece 加密（GroupSig）</th></tr>
 </thead>
 <tbody>
-<tr><td>关系背景</td><td>2-RNSD（码的带噪综合征解码）</td><td>正则噪声线性码关系；论文背景为 McEliece</td></tr>
+<tr><td>关系背景</td><td>2-RNSD（码的带噪伴随式解码）</td><td>正则噪声二元 Goppa 码 <code>[4096,3328,64]</code></td></tr>
 <tr><td>核心操作</td><td>$B \cdot \text{RE}(x)$</td><td>$G \cdot x \oplus \text{RE}(e’)$</td></tr>
-<tr><td>矩阵来源</td><td><code>StreamingMatrixCols</code>（种子衍生）</td><td><code>GroupPublicKey</code> 提供的 <code>g1_cols</code>、<code>g2_cols</code> 流式公开关系矩阵</td></tr>
-<tr><td>常数时间实现</td><td>✅ 三个 CT 变体</td><td>N/A（公钥操作）</td></tr>
-<tr><td>内存策略</td><td>流式按需生成</td><td>流式按需生成公开关系矩阵</td></tr>
+<tr><td>矩阵来源</td><td><code>StreamingMatrixCols</code>（种子流式派生）</td><td><code>GroupPublicKey</code> 中的物化列矩阵 <code>g1_cols</code>、<code>g2_cols: Vec&lt;MainBitVec&gt;</code>（由 PQClean 公钥转置 <code>G=[T;I]</code>）</td></tr>
+<tr><td>常数时间实现</td><td>✅ 三个 CT 变体</td><td>✅ 加密侧使用掩码矩阵乘 <code>materialized_matrix_mul_ct</code> + <code>regular_encode_ct</code></td></tr>
+<tr><td>内存策略</td><td>流式按需生成</td><td>物化存储（单矩阵约 1.6 MiB），避免每次重复转置公钥</td></tr>
 <tr><td>ANF 约束生成</td><td><code>build_pair_hash_terms</code></td><td><code>append_linear_matrix_row_terms</code> + <code>append_re_terms</code></td></tr>
 </tbody>
 </table>
@@ -826,16 +786,17 @@ src/
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Rust 字段</th><th>C 偏移</th><th>含义</th></tr>
+<tr><th>Rust 字段</th><th>C 偏移（字节）</th><th>含义</th></tr>
 </thead>
 <tbody>
-<tr><td><code>lambda</code></td><td><code>offset 0</code></td><td>安全参数（128/192/256）</td></tr>
-<tr><td><code>tau</code></td><td><code>offset 2</code></td><td>平行 GGM 树数量（16 / 10）</td></tr>
-<tr><td><code>w_grind</code></td><td><code>offset 3</code></td><td>Grinding 安全比特数</td></tr>
-<tr><td><code>t_open</code></td><td><code>offset 4</code></td><td>打开的树数量</td></tr>
-<tr><td><code>k</code></td><td><code>offset 8</code></td><td>树深度参数</td></tr>
-<tr><td><code>tau0, tau1</code></td><td><code>offset 9-10</code></td><td>不同深度树的数量</td></tr>
-<tr><td><code>big_l</code></td><td><code>offset 11</code></td><td>叶子总数</td></tr>
+<tr><td><code>lambda: u16</code></td><td><code>0</code></td><td>安全参数（128/192/256）</td></tr>
+<tr><td><code>tau: u8</code></td><td><code>2</code></td><td>并行 GGM 树数量（16 / 10）</td></tr>
+<tr><td><code>w_grind: u8</code></td><td><code>3</code></td><td>Grinding 零尾比特数（8）</td></tr>
+<tr><td><code>t_open: u16</code></td><td><code>4</code></td><td>BAVC 允许打开的 GGM 树节点总数上限（<code>T_open</code>）</td></tr>
+<tr><td><code>l: u16</code></td><td><code>6</code></td><td>FAEST OWF 电路见证长度字段</td></tr>
+<tr><td><code>k: u16</code></td><td><code>8</code></td><td>树深度参数</td></tr>
+<tr><td><code>tau0: u8</code>, <code>tau1: u8</code></td><td><code>10</code>, <code>11</code></td><td>不同深度（<code>k-1</code> / <code>k</code>）树的数量</td></tr>
+<tr><td><code>big_l: u32</code></td><td><code>12</code></td><td>所有树的叶子总数 <code>L</code>（4 字节对齐）</td></tr>
 </tbody>
 </table>
 </div>
@@ -898,14 +859,23 @@ struct Bavc {
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>pub struct FaestVoleCommitmentState {
-    bavc: Bavc,               // 裸 C 结构体（含裸指针）
-    params: Box&lt;FaestParamset&gt;, // 堆分配的参数集
+    bavc: Bavc,                        // 裸 C 结构体（含裸指针）
+    params: Box&lt;FaestParamset&gt;,        // 堆分配的参数集
+    opened_challenge: Option&lt;[u16; 32]&gt;, // 成功打开后的挑战索引
 }
 
 impl Drop for FaestVoleCommitmentState {
     fn drop(&amp;mut self) {
         if /* 任一指针非空 */ {
-            unsafe { bavc_clear(&amp;mut self.bavc); }
+            unsafe {
+                if let Some(ref decoded) = self.opened_challenge {
+                    // 仅对未打开路径和叶子种子执行显式零化后释放
+                    cbzk_bavc_zeroize_unopened_and_clear(&amp;mut self.bavc, &amp;*self.params, decoded.as_ptr());
+                } else {
+                    // 未完成打开时对整棵树执行全量显式零化后释放
+                    cbzk_bavc_zeroize_and_clear(&amp;mut self.bavc, &amp;*self.params);
+                }
+            }
             // 清空所有指针
         }
     }
@@ -913,7 +883,7 @@ impl Drop for FaestVoleCommitmentState {
 <span class="boring">}</span></code></pre>
 <ul>
 <li><code>params</code> 使用 <code>Box&lt;FaestParamset&gt;</code> 堆分配，确保 <code>vole_commit</code> 写入时指针稳定性</li>
-<li><code>Drop</code> trait 在对象销毁时调用 <code>bavc_clear</code> 释放 C 侧堆内存</li>
+<li><code>Drop</code> trait 在对象销毁时通过 <code>faest_abi.c</code> 中的 <code>cbzk_bavc_zeroize_*</code> 显式零化秘密种子/路径，再调用 <code>bavc_clear</code> 释放 C 侧堆内存</li>
 <li>双重 null 检查防止重复释放</li>
 </ul>
 <h4 id="332-行指针数组的拼接"><a class="header" href="#332-行指针数组的拼接">3.3.2 行指针数组的拼接</a></h4>
@@ -1347,13 +1317,11 @@ $$</p>
 <li>在 $p=0$ 时：$\text{affine}_i(0) = v_i$（不泄漏 witness）</li>
 <li>在 $p\neq 0$ 时：witness 通过乘以 $p$ 隐藏其中</li>
 </ul>
-<p>这由 <code>implicit_evaluate_polynomials</code> 中的以下代码实现：</p>
+<p>这在 <code>protocol_dd_rep.rs</code> 的 <code>fill_affine_bases</code> 中通过 <code>subtle::Choice</code> 与 <code>F::conditional_select</code> 无分支实现（测试/参考函数 <code>implicit_evaluate_polynomials</code> 中同样构造该仿射基）：</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>let affine_bases: Vec&lt;F&gt; = v.iter()
-    .zip(w.iter().by_vals())
-    .map(|(v_i, w_i)| *v_i + if w_i { point } else { F::ZERO })
-    .collect();
+</span>// protocol_dd_rep.rs: 使用 conditional_select 避免基于秘密比特的条件分支
+out[idx] = v[idx] + F::conditional_select(&amp;F::ZERO, &amp;point, Choice::from(bit as u8));
 <span class="boring">}</span></code></pre>
 <h4 id="步骤-3蝴蝶折叠butterfly-evaluation"><a class="header" href="#步骤-3蝴蝶折叠butterfly-evaluation">步骤 3：蝴蝶折叠（Butterfly Evaluation）</a></h4>
 <p>最核心的算法创新。</p>
@@ -1445,7 +1413,7 @@ work[0] = (χ'_0(p+x_0) ⊕ χ'_1 x_0)(p+x_1) ⊕ (χ'_2(p+x_0) ⊕ χ'_3 x_0) x
 <pre><code>Algorithm: Prover.respond_resolved_plus_implicit
 Input: challenge (χ[0..t]), chi_prime, const_term, c
 
-1. 选择 c+1 个插值点 $p\_0,\ldots,p\_c$；实现取 $0,1,g,g^2,\ldots$，其中 $g=\texttt{F::GENERATOR}$
+1. 选择 $c+1$ 个插值点 $p_0,\ldots,p_c$；实现取 $0, g, g^2, \ldots, g^c$，其中 $g = \texttt{F::GENERATOR}$（不包含 $1$）
 2. 对每个插值点 p_k:
     2a. 构建仿射基 affine[i] = v[i] + witness[i] · p_k
     2b. 蝴蝶折叠求值 → value_k
@@ -1486,7 +1454,7 @@ Input: challenge (χ[0..t]), chi_prime, const_term, c
 <tr><td>蝴蝶折叠求值</td><td><code>evaluate_chunk_butterfly(chi_prime_chunk, x_vars, point)</code></td></tr>
 <tr><td>配对蝴蝶（双矩阵）</td><td><code>evaluate_pair_*_chunk_butterfly_reuse_slice</code></td></tr>
 <tr><td>隐式多项式求值器</td><td><code>implicit_evaluate_polynomials(chi_prime, const_term, v, w, c, point)</code></td></tr>
-<tr><td>常數项 $\sum_i \chi_i y_i$</td><td><code>const_term</code></td></tr>
+<tr><td>常数项 $\sum_i \chi_i y_i$</td><td><code>const_term</code></td></tr>
 <tr><td>最终响应（盲化系数）</td><td><code>ProverRef::respond_resolved_plus_implicit</code></td></tr>
 </tbody>
 </table>
@@ -1828,10 +1796,10 @@ pub fn f128_challenges_from_seed(seed: [u8; 32], count: usize) -&gt; Vec&lt;F128
 <span class="boring">}</span></code></pre>
 <p>双层展开设计：</p>
 <ol>
-<li>Keccak-256 从 absorb 数据中压缩出 256-bit 种子</li>
-<li>ChaCha20 PRG 将种子扩展为任意长度的挑战值序列</li>
+<li>Keccak-256 将全部吸收的 transcript 帧压缩为 256-bit 确定性种子；</li>
+<li><code>ChaCha20Rng</code> 作为流式 PRG，将种子扩展为任意长度的 $\mathbb{F}_{2^{128}}$ 挑战向量或字节流。</li>
 </ol>
-<p>这样设计的原因是：如果直接使用 Keccak-256 的 XOF 模式（如 SHAKE256），每次 squeeze 都需要重新处理 absorb 数据。而 ChaCha20 的 keyed PRG 模式可以在固定时间内的任意长度展开，更适合大量挑战值的生成。</p>
+<p>采用 Keccak-256 + ChaCha20 组合（而非直接使用 SHAKE256 XOF）是工程吞吐与接口解耦的权衡：Keccak-256 负责单次确定性摘要压缩，ChaCha20 在生成上万个随机域元素（如 FDABS/RingSig/Batch Scope-LRS 的海量挑战 $\chi_i$）时具备极高的字节吞吐率。</p>
 <p><code>challenge_bytes(count)</code> — 通用字节挑战：</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -1868,15 +1836,14 @@ const FS_DOMAIN_SEPARATOR: &amp;[u8] = b"RingSig_v1.0";
    - 生成 root_key, iv → faest_vole_commit() → (u, v, BAVC_state)
    - Fiat-Shamir 挑战 1: absorb(statement, commitment_hash, iv, consistency_c) → challenge_1
    - 哈希 VOLE: u_tilde = H(challenge_1, u), v_tilde = H(challenge_1, v)
-   
-2. 约束系统阶段
-   - 构建约束: g_i(X) = 0 的 ANF 表示
-   - 计算 χ' (chi_prime): χ'_j = Σ χ_i · b_{i,j}
-   
-3. Π^t_{dD-Rep} 协议
+
+2. Witness 承诺与关系挑战派生
    - 承诺: corr = w ⊕ u → CommitmentMessage
-   - Fiat-Shamir 挑战 2: absorb(..., u_tilde, v_tilde, corr) → relation_seed → χ_i
-   - 响应: respond_resolved_plus_implicit → ProofMessage
+   - Fiat-Shamir 挑战 2: absorb(..., u_tilde, v_tilde, corr) → relation_seed → χ_1, ..., χ_t
+
+3. 隐式约束聚合与 Π^t_{dD-Rep} 响应
+   - 基于 χ_i 聚合计算 χ' (chi_prime): χ'_j = Σ χ_i · b_{i,j} 与 const_term
+   - 响应: respond_resolved_plus_implicit / respond_advanced_implicit → ProofMessage (blinded_coeffs)
    
 4. 打开阶段
    - Fiat-Shamir 挑战 3: absorb(relation_seed, proof_coeffs, counter) → opening_challenge
@@ -1914,12 +1881,12 @@ Verifier:
 <h2 id="一概述-5"><a class="header" href="#一概述-5">一、概述</a></h2>
 <p>本模块是将底层 $\Pi^t_{dD-Rep}$ 协议应用到具体密码学原语的第一层。包含两种签名方案：</p>
 <ol>
-<li>ReSolveD+：基于 RSD（Regular Syndrome Decoding）关系的签名实现。公钥是一个随机矩阵 $B$ 和其对应的综合症 $y$；私钥是一个秘密 $x$，满足 $y = B \cdot \text{RE}(x)$。</li>
+<li>ReSolveD+：基于 RSD（Regular Syndrome Decoding）关系的签名实现。公钥是一个随机矩阵 $B$ 和其对应的伴随式 $y$；私钥是一个秘密 $x$，满足 $y = B \cdot \text{RE}(x)$。</li>
 <li>环签名（Ring Signature）：论文附录 C.4 定义其匿名性与不可伪造性目标；当前仓库实现从 Merkle 根、成员见证到在线签名/验证的关系证明。签名者可以从一个公钥集合（环）中匿名地签署消息，使验证者确信签名者属于该集合，但无法确定具体是哪一个。这里利用 Merkle 树累加器 + AFS 双矩阵哈希构造环。</li>
 </ol>
 <h2 id="二resolved-签名"><a class="header" href="#二resolved-签名">二、ReSolveD+ 签名</a></h2>
 <h3 id="21-数学基础rsd-问题"><a class="header" href="#21-数学基础rsd-问题">2.1 数学基础：RSD 问题</a></h3>
-<p>论文 §2.2 将 RSD 定义为给定随机矩阵后寻找满足关系的正则编码输入，并引用 AFS 工作说明该问题的 NP-complete 性。RSD（Regular Syndrome Decoding） 是编码理论中的一个 NP-hard 问题：给定矩阵 $B \in \mathbb{F}_2^{n \times m}$ 和综合症 $y \in \mathbb{F}_2^n$，寻找一个正则词 $x$（其汉明重量极低，结构上由 $c$ 比特块映射为独热向量）使得：</p>
+<p>论文 §2.2 将 RSD 定义为给定随机矩阵后寻找满足关系的正则编码输入，并引用 AFS 工作说明该问题的 NP-complete 性。RSD（Regular Syndrome Decoding） 是编码理论中的一个 NP-hard 问题：给定矩阵 $B \in \mathbb{F}_2^{n \times m}$ 和伴随式 $y \in \mathbb{F}_2^n$，寻找一个正则词 $x$（其汉明重量极低，结构上由 $c$ 比特块映射为独热向量）使得：</p>
 <p>$$
 y = B \cdot \text{RE}(x) \quad (\text{在 } \mathbb{F}_2 \text{ 上})
 $$</p>
@@ -1929,7 +1896,7 @@ $$</p>
 </span><span class="boring">fn main() {
 </span>pub struct PublicKey {
     pub b_cols: StreamingMatrixCols,   // B 矩阵（流式列生成）
-    pub y: MainBitVec,                 // 综合症 y = B · RE(x)
+    pub y: MainBitVec,                 // 伴随式 y = B · RE(x)
     pub k: usize,                      // 秘密 x 的比特长度
     pub c: usize,                      // 正则编码块大小
 }
@@ -2319,7 +2286,7 @@ Output: RingSignature σ
 <li>全动态属性基签名（Fully Dynamic Attribute-Based Signature, FDABS）：签名者以属性向量、Merkle 路径和策略电路作为见证；属性满足策略时即可生成可验证签名，<code>info</code> 与 <code>epoch</code> 作为签名上下文参与绑定。</li>
 <li>Scope-LRS：在环签名关系上加入由 <code>context_id</code> 派生的链接矩阵和 key image，使同一叶秘密在相同 scope 内的签名可被关联。批量接口把多条实例的见证和约束拼接到一次 VOLEitH 证明中。</li>
 </ol>
-<p>当前版本覆盖上述关系证明、签名、验证和序列化。群成员注册、开封与撤销，以及 FDABS 的属性机构、注册、更新与撤销属于完整应用系统的管理流程，可在现有接口上继续扩展。</p>
+<p>当前版本不仅覆盖上述关系证明、签名、验证与规范序列化，还在 <code>group_signature_sig.rs</code>、<code>lifecycle.rs</code> 与 <code>linkable_ring_signature_sig.rs</code> 中实现了研究型内存生命周期（含 GroupSig 的 <code>GSetup / GKey / GSign / GVerify / GOpen</code>、FDABS 的 <code>Setup / Issue / EpochInfo / UpdateRevoke</code> 以及 Scope-LRS 的 <code>Link</code> 判定）。动态成员加入/撤销、分布式权威节点、持久化存储与认证广播信道仍作为系统级工程边界，在主仓库 <code>LIMITATIONS.md</code> 中单独披露。</p>
 <h2 id="二群签名group-signature"><a class="header" href="#二群签名group-signature">二、群签名（Group Signature）</a></h2>
 <h3 id="21-安全问题域"><a class="header" href="#21-安全问题域">2.1 安全问题域</a></h3>
 <p>群签名关系由以下三部分组成：</p>
@@ -2404,12 +2371,13 @@ Output: GroupSignature
 
 3.  Statement Digest:
      absorb(pk.ell, pk.n, pk.ke, pk.ne, pk.k, pk.te,
-            pk.c_hash, pk.c_e, B0.seed, B1.seed, G1.seed, G2.seed, root_u, msg)
+            pk.c_hash, pk.c_e, B0, B1, G1, G2, root_u, c1, c2, msg)
+     （其中 B0/B1 以流式种子描述吸收，G1/G2 为 PQClean 公钥派生的物化矩阵，整矩阵吸收）
 
 4.  加密并行计算:
      g_input1 = (r1 || bin(j)), g_input2 = (r2 || bin(j))
-     linear1 = linear_matrix_vector_mul_streaming_ct(G1, g_input1)
-     linear2 = linear_matrix_vector_mul_streaming_ct(G2, g_input2)
+     linear1 = materialized_matrix_mul_ct(G1, g_input1)
+     linear2 = materialized_matrix_mul_ct(G2, g_input2)
      re_e1 = regular_encode_ct(e'_1, c_e)
      re_e2 = regular_encode_ct(e'_2, c_e)
      c1 = linear1 ⊕ re_e1
@@ -2419,8 +2387,8 @@ Output: GroupSignature
 
 6.  Implicit Data:
      Merkle χ'（同环签名）
-     G1 χ' = compute_chi_prime_streaming_f128(χ[c1_range], G1)
-     G2 χ' = compute_chi_prime_streaming_f128(χ[c2_range], G2)
+     G1 χ' = compute_chi_prime(χ[c1_range], G1)
+     G2 χ' = compute_chi_prime(χ[c2_range], G2)
 
 7.  Advanced Implicit Response:
      自定义求值器 evaluate_group_implicit_from_affine
@@ -2438,14 +2406,14 @@ Output: GroupSignature
 <tr><th>数学符号</th><th>代码</th></tr>
 </thead>
 <tbody>
-<tr><td>$G_1, G_2 \in \mathbb{F}_2^{n_e \times k_e}$</td><td><code>pk.g1_cols, pk.g2_cols: StreamingMatrixCols</code></td></tr>
+<tr><td>$G_1, G_2 \in \mathbb{F}_2^{n_e \times k_e}$</td><td><code>pk.g1_cols, pk.g2_cols: Vec&lt;MainBitVec&gt;</code>（由 PQClean <code>[4096,3328,64]</code> 公钥转置得到的物化生成矩阵 <code>G=[T;I]</code>）</td></tr>
 <tr><td>密文 $c_1, c_2 \in \mathbb{F}_2^{n_e}$</td><td><code>signature.c1_bits, signature.c2_bits: MainBitVec</code></td></tr>
 <tr><td>身份 $j \in {0,1}^\ell$</td><td><code>witness[j_start..j_start+ell]</code></td></tr>
 <tr><td>随机数 $r_1, r_2 \in \mathbb{F}_2^{k_e-\ell}$</td><td><code>witness[r1_start..r1_start+r_len]</code></td></tr>
 <tr><td>噪声种子 $e’_1, e’_2 \in \mathbb{F}_2^{k}$</td><td><code>witness[e1_prime_start..e1_prime_start+k]</code></td></tr>
 <tr><td>正则噪声（明文计算，生成 $c_1, c_2$ 时调用）</td><td><code>regular_encode_ct(e', c_e)</code></td></tr>
 <tr><td>正则噪声（ZK 约束表示，通过 ANF 单项式注入约束系统）</td><td><code>append_re_terms(...)</code></td></tr>
-<tr><td>线性项 $G \cdot (r | \text{bin}(j))$</td><td><code>linear_matrix_vector_mul_streaming_ct(G, input)</code></td></tr>
+<tr><td>线性项 $G \cdot (r | \text{bin}(j))$</td><td><code>materialized_matrix_mul_ct(G, input)</code></td></tr>
 <tr><td>加密约束</td><td><code>build_group_signature_constraints()</code> 中的 $2 \cdot n_e$ 个方程</td></tr>
 </tbody>
 </table>
@@ -2925,12 +2893,13 @@ let (layer_pair_hashes, leaf_pair_hash) = if rayon::current_num_threads() &gt; 1
 <span class="boring">}</span></code></pre>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>// group_signature_sig.rs: 同时计算两个 McEliece 密文
+</span>// group_signature_sig.rs: 同时计算两个 McEliece 密文的线性部分
 let (linear1, linear2) = if rayon::current_num_threads() &gt; 1 {
-    rayon::join(
-        || linear_matrix_vector_mul_streaming_ct(&amp;pk.g1_cols, g_input1),
-        || linear_matrix_vector_mul_streaming_ct(&amp;pk.g2_cols, g_input2),
-    )
+    let (left, right) = rayon::join(
+        || materialized_matrix_mul_ct(&amp;pk.g1_cols, g_input1.as_bitslice()),
+        || materialized_matrix_mul_ct(&amp;pk.g2_cols, g_input2.as_bitslice()),
+    );
+    (ZeroizingBitVec::new(left?), ZeroizingBitVec::new(right?))
 } else { /* 串行版本 */ };
 <span class="boring">}</span></code></pre>
 <h3 id="43-par_chunks_mut-的列并行"><a class="header" href="#43-par_chunks_mut-的列并行">4.3 <code>par_chunks_mut</code> 的列并行</a></h3>
@@ -2962,8 +2931,10 @@ let (linear1, linear2) = if rayon::current_num_threads() &gt; 1 {
 </thead>
 <tbody>
 <tr><td>PCLMULQDQ / PMULL</td><td>$\mathbb{F}_{2^{128}}$ 和 $\mathbb{F}_{2^{64}}$ 乘法</td><td style="text-align: center">目标平台可用的无进位乘法支持</td></tr>
+<tr><td>AVX2 + VPCLMULQDQ</td><td><code>f128_mul_pair</code> 双路并行 $\mathbb{F}_{2^{128}}$ 乘法（配对蝴蝶热路径）</td><td style="text-align: center">单条 YMM 指令并行完成两组 128-bit 域乘</td></tr>
 <tr><td>AES-NI <code>_mm_aesenc_si128</code></td><td>AES-CTR 矩阵列 PRG</td><td style="text-align: center">硬件 AES 轮指令</td></tr>
 <tr><td>BMI2 <code>_pext_u64</code></td><td>列转置中的比特聚集</td><td style="text-align: center">硬件位提取指令</td></tr>
+<tr><td>AVX2 XKCP Keccak</td><td>FAEST 侧 SHAKE/Keccak 置换（Linux x86_64 启用 AVX2 时）</td><td style="text-align: center">替换标量 <code>opt64</code> 实现</td></tr>
 </tbody>
 </table>
 </div>
@@ -3032,7 +3003,7 @@ const DOMAIN_SIZE: usize = 1 &lt;&lt; C;  // 域大小 = 256
 const TREE_M: usize = (1280 / 8) * 256 = 40_960;  // 矩阵宽度
 <span class="boring">}</span></code></pre>
 <h3 id="47-性能对比"><a class="header" href="#47-性能对比">4.7 性能对比</a></h3>
-<p>详见 <a href="#模块十性能测试结果">10_原始数据.md</a></p>
+<p>详见 <a href="#模块十当前最终版本完整性能测试报告commit-3fba5de">10_原始数据.md</a></p>
 <h2 id="五工程优化总结"><a class="header" href="#五工程优化总结">五、工程优化总结</a></h2>
 <div class="table-wrapper">
 <table>
@@ -3066,61 +3037,146 @@ const TREE_M: usize = (1280 / 8) * 256 = 40_960;  // 矩阵宽度
 <p>代码提供共享 VOLE 树的 batch LRS 接口，并计算 key image $I$。批处理逻辑复用同一棵 VOLE 树完成多条签名，性能结果见模块十。</p>
 <h2 id="二后续优化方向"><a class="header" href="#二后续优化方向">二、后续优化方向</a></h2>
 <h3 id="1-塔域加速大域乘法"><a class="header" href="#1-塔域加速大域乘法">1. 塔域加速大域乘法</a></h3>
-<p>可将 $\mathbb{F}_{2^{128}}$ 运算同构分解到塔域 $\mathbb{F}_{2^8}$ 上，以探索进一步的乘法加速。当前有限域运算由 <code>swanky_field</code> 提供，单项操作可由 <code>gf128_bench</code> 测量；本项目当前 i5-13500H 的端到端数据见模块十。</p>
-<p>但是现在的路径更快。</p>
+<p>可将 $\mathbb{F}_{2^{128}}$ 运算同构分解到塔域 $\mathbb{F}_{2^8}$ 上，以探索无硬件加速平台上的乘法优化。在支持 PCLMULQDQ/VPCLMULQDQ 的现代 x86_64 处理器上，当前基于 <code>swanky_field</code> 与两路 <code>VPCLMULQDQ</code> 的原生多项式基实现已具备显著吞吐优势，端到端实测结果见模块十。</p>
 <h3 id="2-群签名随机数承诺优化"><a class="header" href="#2-群签名随机数承诺优化">2. 群签名随机数承诺优化</a></h3>
 <p>可计算 $G_{1,R}$ 的左零空间矩阵 $H_R$，以消去随机噪音 $r_1,r_2$ 对应的线性项，从而缩短 witness。该方向需要同时评估稠密矩阵乘法对流式求值路径的影响。</p>
 <h3 id="3-qrom-模型与-salted-rsd"><a class="header" href="#3-qrom-模型与-salted-rsd">3. QROM 模型与 Salted-RSD</a></h3>
 <p>未来可研究 QROM 下的哈希吸收变体、Unruh 变换和 Salted-RSD，以扩展协议的安全模型与应用场景。</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="模块十性能测试结果"><a class="header" href="#模块十性能测试结果">模块十：性能测试结果</a></h1>
+<h1 id="模块十当前最终版本完整性能测试报告commit-3fba5de"><a class="header" href="#模块十当前最终版本完整性能测试报告commit-3fba5de">模块十：当前最终版本完整性能测试报告（commit <code>3fba5de</code>）</a></h1>
 <blockquote>
-<p>历史实测快照。 本章仅记录 commit <code>8dbd1c8</code>、16 worker 和当时的手工截尾估计量；不得与其他 commit、CPU affinity、线程数或 Criterion median 混合引用为当前结果。</p>
+<p><strong>权威实测基准（Clean Commit）。</strong> 本章所有数据均在干净工作树（<code>git_worktree_dirty=false</code>）、无无关后台负载的固定硬件环境下，由主仓库 <code>just bench-both</code>（51 项 canonical Atomic Criterion 基准）与 <code>just speed-table-both</code>（13 组端到端签名/验证与线材体积对比）直接采集生成。两种估计量（Criterion 分布中位数 <code>median.point_estimate</code> 与端到端 10 次对称去极值均值）分表列出，严格区分，不混用。</p>
 </blockquote>
-<p>本章记录当前版本在指定环境下的端到端性能（详见测试环境一节）。计时覆盖签名生成及编码，以及签名解码和验证；每个测试重复 10 次，去掉最高和最低各一次后取平均值。</p>
-<h2 id="测试环境"><a class="header" href="#测试环境">测试环境</a></h2>
+<h2 id="一测试环境与构建取证"><a class="header" href="#一测试环境与构建取证">一、测试环境与构建取证</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>项目</th><th>配置</th></tr>
+<tr><th>项目</th><th>固定配置</th></tr>
 </thead>
 <tbody>
-<tr><td>CPU</td><td>Intel Core i5-13500H（12 核 16 线程）</td></tr>
-<tr><td>编译</td><td>Rust 1.97.0，<code>--release</code>，<code>target-cpu=native</code></td></tr>
-<tr><td>并行设置</td><td><code>RAYON_NUM_THREADS=16</code>，<code>RUST_TEST_THREADS=1</code></td></tr>
-<tr><td>加速指令</td><td>AES-NI、PCLMULQDQ</td></tr>
-<tr><td>源码版本</td><td><code>8dbd1c8</code>；FAEST v2.0.5</td></tr>
+<tr><td>源码提交（Clean Commit）</td><td><code>3fba5de787f7f4dee846426519a24781dce6eaf7</code>（<code>dirty=false</code>）</td></tr>
+<tr><td>子模块版本</td><td><code>faest-ref</code> <code>v2.0.5</code>（<code>55b5268</code>）；<code>PQCleanForCodeBasedZKP</code> <code>cbzk-4096</code>（<code>8ef1975</code>）</td></tr>
+<tr><td>处理器</td><td>13th Gen Intel Core i5-13500H（12 核 16 线程，混合架构）</td></tr>
+<tr><td>调频与指令集</td><td><code>governor=powersave</code>，<code>EPP=performance</code>，AES-NI / PCLMULQDQ / VPCLMULQDQ / AVX2 / BMI2 全启用</td></tr>
+<tr><td>编译器与标志</td><td><code>rustc 1.100.1</code>，<code>--release</code>，<code>RUSTFLAGS="-C target-cpu=native -C opt-level=3"</code></td></tr>
+<tr><td>C 后端取证</td><td><code>FAEST_KECCAK_BACKEND=avx2-xkcp-asm</code>，<code>CBZK_ENABLE_NATIVE_C=1</code>（<code>native_c_backend=true</code>）</td></tr>
+<tr><td>单核固定拓扑</td><td><code>RAYON_NUM_THREADS=1</code>，<code>RUST_TEST_THREADS=1</code>，<code>taskset -c 2</code>（单个 P-core）</td></tr>
+<tr><td>多核固定拓扑</td><td><code>RAYON_NUM_THREADS=16</code>，<code>RUST_TEST_THREADS=1</code>，<code>taskset -c 0-15</code>（全部在线逻辑 CPU）</td></tr>
+<tr><td>采集入口</td><td><code>just bench-both</code>（51 项 Atomic Criterion）；<code>just speed-table-both</code>（13 组端到端对比）</td></tr>
 </tbody>
 </table>
 </div>
-<h2 id="端到端结果"><a class="header" href="#端到端结果">端到端结果</a></h2>
+<hr>
+<h2 id="二51-项全生命周期原子阶段基准just-bench-both"><a class="header" href="#二51-项全生命周期原子阶段基准just-bench-both">二、51 项全生命周期原子阶段基准（<code>just bench-both</code>）</a></h2>
+<p>本节数据直接提取自 Criterion JSON 的 <code>median.point_estimate</code>（分布中位数）。除 GroupSig <code>Setup</code> 外均使用 10 samples / 3s warm-up / 5s measurement；GroupSig <code>Setup</code> 因包含两次 OS 随机化 McEliece 密钥生成（存在真实 <code>genpoly_gen/pk_gen</code> 拒绝采样长尾），单独固定为 Flat 模式 50 samples 并补充长尾分布诊断。Atomic Scope-LRS 与 Batch Scope-LRS 均固定为 <code>ChosenScope256</code> profile。</p>
+<h3 id="21-单核-p-core-完整表cpu-2rayon_num_threads1"><a class="header" href="#21-单核-p-core-完整表cpu-2rayon_num_threads1">2.1 单核 P-core 完整表（<code>CPU 2</code>，<code>RAYON_NUM_THREADS=1</code>）</a></h3>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>方案</th><th>参数</th><th style="text-align: right">签名并编码 (ms)</th><th style="text-align: right">解码并验证 (ms)</th><th style="text-align: right">签名体积 (KiB)</th></tr>
+<tr><th style="text-align: left">方案大类 (Scheme) <code>[Measured]</code></th><th style="text-align: left">参数 ($\ell$) <code>[Measured]</code></th><th style="text-align: right">初始化<br><code>Setup</code> <code>[Measured]</code></th><th style="text-align: right">密钥/凭证生成<br><code>KeyGen / Issue</code> <code>[Measured]</code></th><th style="text-align: right">状态/现场同步<br><code>Context / EpochInfo</code> <code>[Measured]</code></th><th style="text-align: right">签名/零知识证明<br><code>Sign</code> <code>[Measured]</code></th><th style="text-align: right">验证<br><code>Verify</code> <code>[Measured]</code></th><th style="text-align: right">扩展操作<br><code>Open / Revoke / Link</code> <code>[Measured]</code></th></tr>
 </thead>
 <tbody>
-<tr><td>ReSolveD+</td><td><code>n=453,c=3</code></td><td style="text-align: right">15.727</td><td style="text-align: right">9.715</td><td style="text-align: right">3.08</td></tr>
-<tr><td>RingSig</td><td><code>ell=5</code></td><td style="text-align: right">20.033</td><td style="text-align: right">14.704</td><td style="text-align: right">34.90</td></tr>
-<tr><td>RingSig</td><td><code>ell=10</code></td><td style="text-align: right">34.196</td><td style="text-align: right">22.867</td><td style="text-align: right">59.92</td></tr>
-<tr><td>Scope-LRS（扩展）</td><td><code>ell=5</code></td><td style="text-align: right">21.355</td><td style="text-align: right">15.188</td><td style="text-align: right">35.06</td></tr>
-<tr><td>Scope-LRS（扩展）</td><td><code>ell=10</code></td><td style="text-align: right">33.946</td><td style="text-align: right">24.538</td><td style="text-align: right">60.08</td></tr>
-<tr><td>Batch Scope-LRS（扩展，10 条）</td><td><code>ell=5</code></td><td style="text-align: right">168.146</td><td style="text-align: right">111.611</td><td style="text-align: right">306.64</td></tr>
-<tr><td>GroupSig</td><td><code>ell=5,c_e=6</code></td><td style="text-align: right">20.878</td><td style="text-align: right">17.212</td><td style="text-align: right">50.40</td></tr>
-<tr><td>GroupSig</td><td><code>ell=10,c_e=6</code></td><td style="text-align: right">34.435</td><td style="text-align: right">25.455</td><td style="text-align: right">75.38</td></tr>
-<tr><td>FDABS</td><td><code>ell=5,L=128,K=512</code></td><td style="text-align: right">21.450</td><td style="text-align: right">13.540</td><td style="text-align: right">34.15</td></tr>
-<tr><td>FDABS</td><td><code>ell=10,L=128,K=512</code></td><td style="text-align: right">33.508</td><td style="text-align: right">21.809</td><td style="text-align: right">59.17</td></tr>
+<tr><td style="text-align: left"><strong>ReSolveD+</strong>（基础签名）</td><td style="text-align: left"><code>n=453, c=3, tau=10</code></td><td style="text-align: right">StreamingSetup: 167 ns</td><td style="text-align: right">3.188 μs</td><td style="text-align: right">—</td><td style="text-align: right"><strong>11.257 ms</strong></td><td style="text-align: right"><strong>7.034 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>RingSig</strong>（环签名）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">128 ns</td><td style="text-align: right">1.113 ms</td><td style="text-align: right">428.096 μs</td><td style="text-align: right"><strong>65.735 ms</strong></td><td style="text-align: right"><strong>38.558 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">128 ns</td><td style="text-align: right">1.127 ms</td><td style="text-align: right">14.133 ms</td><td style="text-align: right"><strong>119.272 ms</strong></td><td style="text-align: right"><strong>68.632 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong>（仓库扩展，<code>ChosenScope256</code>）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">128 ns</td><td style="text-align: right">1.116 ms</td><td style="text-align: right">412 ns</td><td style="text-align: right"><strong>75.953 ms</strong></td><td style="text-align: right"><strong>44.940 ms</strong></td><td style="text-align: right">Link: 112 ns</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">128 ns</td><td style="text-align: right">1.112 ms</td><td style="text-align: right">412 ns</td><td style="text-align: right"><strong>129.341 ms</strong></td><td style="text-align: right"><strong>75.009 ms</strong></td><td style="text-align: right">Link: 112 ns</td></tr>
+<tr><td style="text-align: left"><strong>Batch Scope-LRS</strong>（仓库扩展；10 条异构）</td><td style="text-align: left"><code>batch=10, ell=5, ring=32</code></td><td style="text-align: right">FixtureBuild: 12.410 ms</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right"><strong>722.296 ms</strong><br>(72.230 ms/条)</td><td style="text-align: right"><strong>423.767 ms</strong><br>(42.377 ms/条)</td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>GroupSig</strong>（群签名）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">112.854 ms†</td><td style="text-align: right">40.143 ms</td><td style="text-align: right">—</td><td style="text-align: right"><strong>91.671 ms</strong></td><td style="text-align: right"><strong>63.609 ms</strong></td><td style="text-align: right">Open: <strong>99.827 ms</strong></td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">112.863 ms†</td><td style="text-align: right">1187.380 ms</td><td style="text-align: right">—</td><td style="text-align: right"><strong>144.763 ms</strong></td><td style="text-align: right"><strong>93.734 ms</strong></td><td style="text-align: right">Open: <strong>129.336 ms</strong></td></tr>
+<tr><td style="text-align: left"><strong>FDABS</strong>（全动态属性基）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">4.304 μs</td><td style="text-align: right">1.452 ms</td><td style="text-align: right">4.282 μs</td><td style="text-align: right"><strong>63.477 ms</strong></td><td style="text-align: right"><strong>37.123 ms</strong></td><td style="text-align: right">UpdateRevoke: 66.999 μs</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">144.938 μs</td><td style="text-align: right">1.464 ms</td><td style="text-align: right">146.354 μs</td><td style="text-align: right"><strong>116.191 ms</strong></td><td style="text-align: right"><strong>66.664 ms</strong></td><td style="text-align: right">UpdateRevoke: 282.165 μs</td></tr>
 </tbody>
 </table>
 </div>
-<p>Batch Scope-LRS 的表项为一次生成或验证 10 条签名的总时间，对应每条签名平均为 16.815 ms 和 11.161 ms，平均体积为 30.66 KiB。</p>
-<h2 id="结果解读"><a class="header" href="#结果解读">结果解读</a></h2>
-<ul>
-<li>RingSig、GroupSig、FDABS 在多核下完成一次签名约需 20–34 ms，验证约需 14–25 ms。</li>
-<li>从 <code>ell=5</code> 增加到 <code>ell=10</code> 时，认证路径和约束规模增加，运行时间与签名体积相应上升。</li>
-<li>ReSolveD+ 的关系规模较小，线程调度开销较为显著；其余较大关系可利用并行计算缩短端到端时间。</li>
-</ul>
-<p>本次记录对应的逐次测试输出和机器信息位于工作区的 <code>target/paper_speed_comparison_2026-07-16/all_cores/</code>。</p>
+<p><strong>单核 GroupSig <code>Setup</code> 随机化长尾分布（†）</strong>：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">参数</th><th style="text-align: right">Criterion median <code>[95% CI]</code></th><th style="text-align: left">采样模式 / 样本数</th><th style="text-align: right">均值 / P95</th><th style="text-align: right">CV / 范围</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">112.854 ms <code>[98.690 ms, 127.311 ms]</code></td><td style="text-align: left">Flat / 50</td><td style="text-align: right">119.949 ms / 198.623 ms</td><td style="text-align: right">40.45% / 55.779–256.559 ms</td></tr>
+<tr><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">112.863 ms <code>[98.573 ms, 141.071 ms]</code></td><td style="text-align: left">Flat / 50</td><td style="text-align: right">119.954 ms / 212.522 ms</td><td style="text-align: right">34.98% / 55.625–212.626 ms</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="22-全核并行完整表cpu-0-15rayon_num_threads16"><a class="header" href="#22-全核并行完整表cpu-0-15rayon_num_threads16">2.2 全核并行完整表（<code>CPU 0-15</code>，<code>RAYON_NUM_THREADS=16</code>）</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">方案大类 (Scheme) <code>[Measured]</code></th><th style="text-align: left">参数 ($\ell$) <code>[Measured]</code></th><th style="text-align: right">初始化<br><code>Setup</code> <code>[Measured]</code></th><th style="text-align: right">密钥/凭证生成<br><code>KeyGen / Issue</code> <code>[Measured]</code></th><th style="text-align: right">状态/现场同步<br><code>Context / EpochInfo</code> <code>[Measured]</code></th><th style="text-align: right">签名/零知识证明<br><code>Sign</code> <code>[Measured]</code></th><th style="text-align: right">验证<br><code>Verify</code> <code>[Measured]</code></th><th style="text-align: right">扩展操作<br><code>Open / Revoke / Link</code> <code>[Measured]</code></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><strong>ReSolveD+</strong>（基础签名）</td><td style="text-align: left"><code>n=453, c=3, tau=10</code></td><td style="text-align: right">StreamingSetup: 328 ns</td><td style="text-align: right">5.390 μs</td><td style="text-align: right">—</td><td style="text-align: right"><strong>16.767 ms</strong></td><td style="text-align: right"><strong>10.390 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>RingSig</strong>（环签名）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">183 ns</td><td style="text-align: right">211.922 μs</td><td style="text-align: right">597.186 μs</td><td style="text-align: right"><strong>18.939 ms</strong></td><td style="text-align: right"><strong>14.263 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">183 ns</td><td style="text-align: right">212.121 μs</td><td style="text-align: right">2.642 ms</td><td style="text-align: right"><strong>31.346 ms</strong></td><td style="text-align: right"><strong>23.222 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong>（仓库扩展，<code>ChosenScope256</code>）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">183 ns</td><td style="text-align: right">210.687 μs</td><td style="text-align: right">818 ns</td><td style="text-align: right"><strong>20.616 ms</strong></td><td style="text-align: right"><strong>15.843 ms</strong></td><td style="text-align: right">Link: 207 ns</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">184 ns</td><td style="text-align: right">215.389 μs</td><td style="text-align: right">810 ns</td><td style="text-align: right"><strong>32.751 ms</strong></td><td style="text-align: right"><strong>24.585 ms</strong></td><td style="text-align: right">Link: 208 ns</td></tr>
+<tr><td style="text-align: left"><strong>Batch Scope-LRS</strong>（仓库扩展；10 条异构）</td><td style="text-align: left"><code>batch=10, ell=5, ring=32</code></td><td style="text-align: right">FixtureBuild: 3.550 ms</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right"><strong>170.569 ms</strong><br>(17.057 ms/条)</td><td style="text-align: right"><strong>127.955 ms</strong><br>(12.796 ms/条)</td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>GroupSig</strong>（群签名）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">197.806 ms†</td><td style="text-align: right">11.434 ms</td><td style="text-align: right">—</td><td style="text-align: right"><strong>39.976 ms</strong></td><td style="text-align: right"><strong>34.939 ms</strong></td><td style="text-align: right">Open: <strong>59.703 ms</strong></td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">178.679 ms†</td><td style="text-align: right">156.453 ms</td><td style="text-align: right">—</td><td style="text-align: right"><strong>49.908 ms</strong></td><td style="text-align: right"><strong>40.900 ms</strong></td><td style="text-align: right">Open: <strong>65.371 ms</strong></td></tr>
+<tr><td style="text-align: left"><strong>FDABS</strong>（全动态属性基）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">11.668 μs</td><td style="text-align: right">254.449 μs</td><td style="text-align: right">9.684 μs</td><td style="text-align: right"><strong>18.864 ms</strong></td><td style="text-align: right"><strong>14.346 ms</strong></td><td style="text-align: right">UpdateRevoke: 94.810 μs</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">387.719 μs</td><td style="text-align: right">298.053 μs</td><td style="text-align: right">377.061 μs</td><td style="text-align: right"><strong>30.800 ms</strong></td><td style="text-align: right"><strong>23.072 ms</strong></td><td style="text-align: right">UpdateRevoke: 428.138 μs</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>全核 GroupSig <code>Setup</code> 随机化长尾分布（†）</strong>：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">参数</th><th style="text-align: right">Criterion median <code>[95% CI]</code></th><th style="text-align: left">采样模式 / 样本数</th><th style="text-align: right">均值 / P95</th><th style="text-align: right">CV / 范围</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">197.806 ms <code>[178.206 ms, 254.547 ms]</code></td><td style="text-align: left">Flat / 50</td><td style="text-align: right">216.047 ms / 444.638 ms</td><td style="text-align: right">45.18% / 64.401–485.051 ms</td></tr>
+<tr><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">178.679 ms <code>[140.472 ms, 254.077 ms]</code></td><td style="text-align: left">Flat / 50</td><td style="text-align: right">213.094 ms / 446.945 ms</td><td style="text-align: right">59.07% / 64.063–481.739 ms</td></tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<p><strong>Atomic 阶段语义说明</strong>：</p>
+<ol>
+<li><code>ReSolveD+ / StreamingSetup</code> 仅构造 128-bit 种子流式矩阵描述与 RE 表，不等价于物化完整矩阵 $B$。</li>
+<li><code>FDABS / EpochInfo</code> 与 <code>UpdateRevoke</code> 为预热树缓存后的增量路径更新语义（warm-cache）；冷启动首次构树成本见模块十三/十四。</li>
+<li><code>GroupSig / Setup</code> 在多核模式下由于两份 McEliece 密钥生成被调度至混合架构的 E-core 与 P-core 并伴随拒绝采样方差，中位数波动高于单 P-core，因此不将 <code>Setup</code> 用于论证多核加速比。</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="三13-组端到端签名验证速度与线材体积对比just-speed-table-both"><a class="header" href="#三13-组端到端签名验证速度与线材体积对比just-speed-table-both">三、13 组端到端签名/验证速度与线材体积对比（<code>just speed-table-both</code>）</a></h2>
+<p>本节覆盖完整在线路径：<strong>Sign</strong> 包含 FAEST <code>vole_commit</code>、关系证明、grinding、<code>bavc_open</code> 与规范序列化编码；<strong>Verify</strong> 从字节串出发，包含规范解码、FAEST <code>vole_reconstruct</code>、Fiat-Shamir 校验与关系验证。每项重复 10 次，去掉最高与最低各 1 次后取中间 8 次均值（symmetric trimmed mean）。</p>
+<h3 id="31-关系规模与单核-vs-全核端到端加速比汇总"><a class="header" href="#31-关系规模与单核-vs-全核端到端加速比汇总">3.1 关系规模与单核 vs. 全核端到端加速比汇总</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">方案 <code>[Implemented]</code></th><th style="text-align: left">参数配置</th><th style="text-align: right">见证 $l$<br><code>[Formula]</code></th><th style="text-align: right">约束 $t$<br><code>[Formula]</code></th><th style="text-align: right">次数 $d$</th><th style="text-align: right">单核 Sign<br><code>[Measured]</code></th><th style="text-align: right">全核 Sign<br><code>[Measured]</code></th><th style="text-align: right">Sign 加速比</th><th style="text-align: right">单核 Verify<br><code>[Measured]</code></th><th style="text-align: right">全核 Verify<br><code>[Measured]</code></th><th style="text-align: right">Verify 加速比</th><th style="text-align: right">规范线材体积<br><code>[Measured]</code></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><strong>ReSolveD+</strong></td><td style="text-align: left"><code>n=453, c=3</code></td><td style="text-align: right">453</td><td style="text-align: right">453</td><td style="text-align: right">3</td><td style="text-align: right">10.013 ms</td><td style="text-align: right">18.344 ms</td><td style="text-align: right">0.55×</td><td style="text-align: right">7.101 ms</td><td style="text-align: right">10.673 ms</td><td style="text-align: right">0.67×</td><td style="text-align: right"><strong>3.08 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>RingSig</strong></td><td style="text-align: left"><code>n=1280, ell=5, c=8</code></td><td style="text-align: right">15,365</td><td style="text-align: right">7,680</td><td style="text-align: right">9</td><td style="text-align: right">68.134 ms</td><td style="text-align: right">19.274 ms</td><td style="text-align: right">3.54×</td><td style="text-align: right">39.898 ms</td><td style="text-align: right">13.893 ms</td><td style="text-align: right">2.87×</td><td style="text-align: right"><strong>34.90 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>RingSig</strong></td><td style="text-align: left"><code>n=1280, ell=10, c=8</code></td><td style="text-align: right">28,170</td><td style="text-align: right">14,080</td><td style="text-align: right">9</td><td style="text-align: right">123.939 ms</td><td style="text-align: right">32.184 ms</td><td style="text-align: right">3.85×</td><td style="text-align: right">70.526 ms</td><td style="text-align: right">23.393 ms</td><td style="text-align: right">3.01×</td><td style="text-align: right"><strong>59.92 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong> <code>[TrustedScope128]</code></td><td style="text-align: left"><code>ell=5, c=8</code>（扩展）</td><td style="text-align: right">15,365</td><td style="text-align: right">8,960</td><td style="text-align: right">9</td><td style="text-align: right">79.765 ms</td><td style="text-align: right">22.751 ms</td><td style="text-align: right">3.51×</td><td style="text-align: right">46.084 ms</td><td style="text-align: right">16.022 ms</td><td style="text-align: right">2.88×</td><td style="text-align: right"><strong>35.06 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong> <code>[TrustedScope128]</code></td><td style="text-align: left"><code>ell=10, c=8</code>（扩展）</td><td style="text-align: right">28,170</td><td style="text-align: right">15,360</td><td style="text-align: right">9</td><td style="text-align: right">136.406 ms</td><td style="text-align: right">33.898 ms</td><td style="text-align: right">4.02×</td><td style="text-align: right">77.060 ms</td><td style="text-align: right">24.702 ms</td><td style="text-align: right">3.12×</td><td style="text-align: right"><strong>60.08 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong> <code>[ChosenScope256]</code></td><td style="text-align: left"><code>ell=5, c=8</code>（扩展）</td><td style="text-align: right">15,365</td><td style="text-align: right">8,960</td><td style="text-align: right">9</td><td style="text-align: right">80.012 ms</td><td style="text-align: right">21.748 ms</td><td style="text-align: right">3.68×</td><td style="text-align: right">46.550 ms</td><td style="text-align: right">16.144 ms</td><td style="text-align: right">2.88×</td><td style="text-align: right"><strong>35.06 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong> <code>[ChosenScope256]</code></td><td style="text-align: left"><code>ell=10, c=8</code>（扩展）</td><td style="text-align: right">28,170</td><td style="text-align: right">15,360</td><td style="text-align: right">9</td><td style="text-align: right">137.027 ms</td><td style="text-align: right">33.663 ms</td><td style="text-align: right">4.07×</td><td style="text-align: right">76.816 ms</td><td style="text-align: right">24.656 ms</td><td style="text-align: right">3.12×</td><td style="text-align: right"><strong>60.08 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Batch Scope-LRS</strong> <code>[TrustedScope128]</code></td><td style="text-align: left"><code>N=10, ell=5</code>（扩展）</td><td style="text-align: right">153,650</td><td style="text-align: right">89,600</td><td style="text-align: right">9</td><td style="text-align: right">729.143 ms<br>(72.914/条)</td><td style="text-align: right">169.767 ms<br>(16.977/条)</td><td style="text-align: right">4.29×</td><td style="text-align: right">424.095 ms<br>(42.410/条)</td><td style="text-align: right">124.700 ms<br>(12.470/条)</td><td style="text-align: right">3.40×</td><td style="text-align: right"><strong>306.64 KiB</strong><br>(30.66/条)</td></tr>
+<tr><td style="text-align: left"><strong>Batch Scope-LRS</strong> <code>[ChosenScope256]</code></td><td style="text-align: left"><code>N=10, ell=5</code>（扩展）</td><td style="text-align: right">153,650</td><td style="text-align: right">89,600</td><td style="text-align: right">9</td><td style="text-align: right">727.308 ms<br>(72.731/条)</td><td style="text-align: right">168.419 ms<br>(16.842/条)</td><td style="text-align: right">4.32×</td><td style="text-align: right">422.383 ms<br>(42.238/条)</td><td style="text-align: right">124.295 ms<br>(12.430/条)</td><td style="text-align: right">3.40×</td><td style="text-align: right"><strong>306.64 KiB</strong><br>(30.66/条)</td></tr>
+<tr><td style="text-align: left"><strong>GroupSig</strong></td><td style="text-align: left"><code>ell=5, c_hash=8, c_e=6</code></td><td style="text-align: right">22,779</td><td style="text-align: right">15,872</td><td style="text-align: right">9</td><td style="text-align: right">93.686 ms</td><td style="text-align: right">41.751 ms</td><td style="text-align: right">2.24×</td><td style="text-align: right">64.200 ms</td><td style="text-align: right">35.084 ms</td><td style="text-align: right">1.83×</td><td style="text-align: right"><strong>50.40 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>GroupSig</strong></td><td style="text-align: left"><code>ell=10, c_hash=8, c_e=6</code></td><td style="text-align: right">35,574</td><td style="text-align: right">22,272</td><td style="text-align: right">9</td><td style="text-align: right">141.984 ms</td><td style="text-align: right">49.590 ms</td><td style="text-align: right">2.86×</td><td style="text-align: right">93.492 ms</td><td style="text-align: right">41.480 ms</td><td style="text-align: right">2.25×</td><td style="text-align: right"><strong>75.38 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>FDABS</strong></td><td style="text-align: left"><code>ell=5, L=128, K=512</code></td><td style="text-align: right">14,981</td><td style="text-align: right">8,194</td><td style="text-align: right">9</td><td style="text-align: right">66.831 ms</td><td style="text-align: right">20.193 ms</td><td style="text-align: right">3.31×</td><td style="text-align: right">38.182 ms</td><td style="text-align: right">14.207 ms</td><td style="text-align: right">2.69×</td><td style="text-align: right"><strong>34.15 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>FDABS</strong></td><td style="text-align: left"><code>ell=10, L=128, K=512</code></td><td style="text-align: right">27,786</td><td style="text-align: right">14,594</td><td style="text-align: right">9</td><td style="text-align: right">123.357 ms</td><td style="text-align: right">31.536 ms</td><td style="text-align: right">3.91×</td><td style="text-align: right">68.285 ms</td><td style="text-align: right">22.239 ms</td><td style="text-align: right">3.07×</td><td style="text-align: right"><strong>59.17 KiB</strong></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="32-核心结论解读"><a class="header" href="#32-核心结论解读">3.2 核心结论解读</a></h3>
+<ol>
+<li><strong>单核延迟表现优异</strong>：固定单个 P-core 下，ReSolveD+ 签名仅 <strong>10.0 ms</strong>、验签 <strong>7.1 ms</strong>（规范签名 3,159 字节 = 3.08 KiB）；深度 $\ell=5$（32 成员）的 RingSig / FDABS 签名约 <strong>67–68 ms</strong>、验签 <strong>38–40 ms</strong>；深度 $\ell=10$（1024 成员）的 RingSig / FDABS 签名约 <strong>123–124 ms</strong>、验签 <strong>68–71 ms</strong>。</li>
+<li><strong>多核单次延迟加速显著</strong>：在 16 线程并行下，大规模关系（RingSig / Scope-LRS / FDABS / Batch Scope-LRS）的单次签名获得 <strong>3.3×–4.3×</strong> 加速、验签获得 <strong>2.7×–3.4×</strong> 加速，使 $\ell=10$ 的 RingSig / FDABS 签名降至 <strong>31.5–32.2 ms</strong>、验签降至 <strong>22.2–23.4 ms</strong>。ReSolveD+ 因矩阵与约束规模极小（$n=453, l=453$），单核已仅 10 ms，多线程同步与混合核调度开销反而大于计算收益（0.55×），生产部署应固定单线程。</li>
+<li><strong>Scope-LRS <code>ChosenScope256</code> 几乎零额外耗时</strong>：相比 <code>TrustedScope128</code>，采用完整 256-bit digest 派生 AES key/IV 的 <code>ChosenScope256</code> 消除了 128-bit 截断种子的直接生日碰撞瓶颈，同时端到端耗时与线材体积（35.06 / 60.08 KiB）几乎完全持平；Batch Scope-LRS（$N=10$）将单条均摊体积从 35.06 KiB 降至 <strong>30.66 KiB</strong>（节省约 12.5%）。</li>
+<li><strong>安全加固零显著回归</strong>：本次提交（<code>3fba5de</code>）补齐 VOLE <code>v_rows</code>/域向量与 GroupSig 临时 witness 零化、并将 <code>ring_witness</code> 切换为恒定时间哈希后，端到端与 Atomic 性能均保持在同量级最优区间。</li>
+</ol>
+<blockquote>
+<p>复现命令：在主仓库干净工作树下执行 <code>just bench-both</code>（约 20 分钟）与 <code>just speed-table-both</code>（约 1 分钟）即可复现本章全部表格与原始日志。</p>
+</blockquote>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="模块1120-原子阶段性能测试结果单核"><a class="header" href="#模块1120-原子阶段性能测试结果单核">模块11：2.0 原子阶段性能测试结果（单核）</a></h1>
 <blockquote>
@@ -3216,7 +3272,7 @@ const TREE_M: usize = (1280 / 8) * 256 = 40_960;  // 矩阵宽度
 </div>
 <p>注1：各方案的 timed region 语义存在差异，例如 RingSig 的 Context 为构建全局树，而 Scope-LRS 的 Context 仅为轻量级链接矩阵派生，故耗时不在同一量级。</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="模块十二新版变更与历史性能数据"><a href="#模块十二新版变更与历史性能数据" class="header">模块十二：新版变更与历史性能数据</a></h1>
+<h1 id="附录-b早期-criterion-日志归档"><a href="#附录-b早期-criterion-日志归档" class="header">附录 B：早期 Criterion 日志归档</a></h1>
 <blockquote>
 <p>历史数据整理稿。 以下表格混合引用时必须核对 commit、CPU affinity、线程数和估计量；不同运行/估计量不应直接用于因果结论。下方原始输出中的 “Peak memory usage remains O(1)” 只表示流式生成 <code>B_link</code> 列时不物化整张矩阵的辅助空间，不是对整个 Sign/Verify 进程 RSS 的测量或渐近结论；Batch 仍持有随实例数增长的 witness、约束状态和 proof 数据。</p>
 </blockquote>
@@ -3225,8 +3281,8 @@ const TREE_M: usize = (1280 / 8) * 256 = 40_960;  // 矩阵宽度
 <li>补全 sign和verify以外的步骤，从零知识关系升级为完整签名</li>
 <li>进一步的性能优化</li>
 </ol>
-<p>根据您提供的 Criterion 性能测试日志（取 <code>[low, median, high]</code> 中的中位数 median 值），我为您整理成了与图中格式一致的 Markdown 表格。</p>
-<p>注：所有时间的单位均为 <strong>ms (毫秒)</strong>。日志中未包含 <code>ReSolveD+</code> 和 <code>Batched Scope-LRS</code> 的具体运行耗时（仅包含 Setup 和线材大小信息），因此在表格中以 <code>—</code> 表示。</p>
+<p>本节归档早期 Criterion 性能测试日志（提取 <code>[low, median, high]</code> 中的中位数 median）的历史整理表。</p>
+<p>注：所有时间的单位均为 <strong>ms (毫秒)</strong>。当时该批日志尚未纳入 <code>ReSolveD+</code> 和 <code>Batched Scope-LRS</code> 的 Atomic 阶段计时，因此在表格中以 <code>—</code> 表示。当前最新 51 项完整实测结果请直接阅读模块十。</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -3539,7 +3595,7 @@ Found 1 outliers among 10 measurements (10.00%)
 <p><strong>历史版本与测量口径说明。</strong> 本章记录的不是一次单独 commit 中完成的改造，而是三个连续版本所构成的演进链：<code>11a5bd1c62eee66878fafc0991f8250cde7756f5</code> 提供主要以 <code>Sign/Verify</code> 为中心的基线，<code>4f85af8168f3764d77dbc34179aff1b70b803703</code> 引入生命周期 API 与粗粒度 Setup 测量，<code>a3fd46203ab7d9dc5e0795e50146e4b25fd061d2</code> 再将其拆分成可独立测量的 Atomic 阶段。不同 commit 的结果不应脱离 CPU affinity、Rayon worker、Criterion 估计量和 timed region 直接混合比较。</p>
 </blockquote>
 <h2 id="一比较目标与正确的版本边界"><a class="header" href="#一比较目标与正确的版本边界">一、比较目标与正确的版本边界</a></h2>
-<p>用户给出的 <code>4f85af8...</code> 是正确存在的 commit，提交信息为：</p>
+<p>基线演化中的关键中间节点 <code>4f85af8...</code> 的提交信息为：</p>
 <pre><code class="language-text">4f85af8168f3764d77dbc34179aff1b70b803703
 新增 PQCleanForCodeBasedZKP 子模块及其相关配置，完善setup等阶段
 </code></pre>

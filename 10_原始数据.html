@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>模块十：原始数据</title>
+        <title>模块十：当前最终版本完整性能测试报告（commit 3fba5de）</title>
 
 
         <!-- Custom HTML head -->
@@ -57,10 +57,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57bf697a.js";
+            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-86594551.js"></script>
+        <script src="toc-8254c68d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -196,54 +196,140 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="模块十性能测试结果"><a class="header" href="#模块十性能测试结果">模块十：性能测试结果</a></h1>
+                        <h1 id="模块十当前最终版本完整性能测试报告commit-3fba5de"><a class="header" href="#模块十当前最终版本完整性能测试报告commit-3fba5de">模块十：当前最终版本完整性能测试报告（commit <code>3fba5de</code>）</a></h1>
 <blockquote>
-<p>历史实测快照。 本章仅记录 commit <code>8dbd1c8</code>、16 worker 和当时的手工截尾估计量；不得与其他 commit、CPU affinity、线程数或 Criterion median 混合引用为当前结果。</p>
+<p><strong>权威实测基准（Clean Commit）。</strong> 本章所有数据均在干净工作树（<code>git_worktree_dirty=false</code>）、无无关后台负载的固定硬件环境下，由主仓库 <code>just bench-both</code>（51 项 canonical Atomic Criterion 基准）与 <code>just speed-table-both</code>（13 组端到端签名/验证与线材体积对比）直接采集生成。两种估计量（Criterion 分布中位数 <code>median.point_estimate</code> 与端到端 10 次对称去极值均值）分表列出，严格区分，不混用。</p>
 </blockquote>
-<p>本章记录当前版本在指定环境下的端到端性能（详见测试环境一节）。计时覆盖签名生成及编码，以及签名解码和验证；每个测试重复 10 次，去掉最高和最低各一次后取平均值。</p>
-<h2 id="测试环境"><a class="header" href="#测试环境">测试环境</a></h2>
+<h2 id="一测试环境与构建取证"><a class="header" href="#一测试环境与构建取证">一、测试环境与构建取证</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>项目</th><th>配置</th></tr>
+<tr><th>项目</th><th>固定配置</th></tr>
 </thead>
 <tbody>
-<tr><td>CPU</td><td>Intel Core i5-13500H（12 核 16 线程）</td></tr>
-<tr><td>编译</td><td>Rust 1.97.0，<code>--release</code>，<code>target-cpu=native</code></td></tr>
-<tr><td>并行设置</td><td><code>RAYON_NUM_THREADS=16</code>，<code>RUST_TEST_THREADS=1</code></td></tr>
-<tr><td>加速指令</td><td>AES-NI、PCLMULQDQ</td></tr>
-<tr><td>源码版本</td><td><code>8dbd1c8</code>；FAEST v2.0.5</td></tr>
+<tr><td>源码提交（Clean Commit）</td><td><code>3fba5de787f7f4dee846426519a24781dce6eaf7</code>（<code>dirty=false</code>）</td></tr>
+<tr><td>子模块版本</td><td><code>faest-ref</code> <code>v2.0.5</code>（<code>55b5268</code>）；<code>PQCleanForCodeBasedZKP</code> <code>cbzk-4096</code>（<code>8ef1975</code>）</td></tr>
+<tr><td>处理器</td><td>13th Gen Intel Core i5-13500H（12 核 16 线程，混合架构）</td></tr>
+<tr><td>调频与指令集</td><td><code>governor=powersave</code>，<code>EPP=performance</code>，AES-NI / PCLMULQDQ / VPCLMULQDQ / AVX2 / BMI2 全启用</td></tr>
+<tr><td>编译器与标志</td><td><code>rustc 1.100.1</code>，<code>--release</code>，<code>RUSTFLAGS="-C target-cpu=native -C opt-level=3"</code></td></tr>
+<tr><td>C 后端取证</td><td><code>FAEST_KECCAK_BACKEND=avx2-xkcp-asm</code>，<code>CBZK_ENABLE_NATIVE_C=1</code>（<code>native_c_backend=true</code>）</td></tr>
+<tr><td>单核固定拓扑</td><td><code>RAYON_NUM_THREADS=1</code>，<code>RUST_TEST_THREADS=1</code>，<code>taskset -c 2</code>（单个 P-core）</td></tr>
+<tr><td>多核固定拓扑</td><td><code>RAYON_NUM_THREADS=16</code>，<code>RUST_TEST_THREADS=1</code>，<code>taskset -c 0-15</code>（全部在线逻辑 CPU）</td></tr>
+<tr><td>采集入口</td><td><code>just bench-both</code>（51 项 Atomic Criterion）；<code>just speed-table-both</code>（13 组端到端对比）</td></tr>
 </tbody>
 </table>
 </div>
-<h2 id="端到端结果"><a class="header" href="#端到端结果">端到端结果</a></h2>
+<hr>
+<h2 id="二51-项全生命周期原子阶段基准just-bench-both"><a class="header" href="#二51-项全生命周期原子阶段基准just-bench-both">二、51 项全生命周期原子阶段基准（<code>just bench-both</code>）</a></h2>
+<p>本节数据直接提取自 Criterion JSON 的 <code>median.point_estimate</code>（分布中位数）。除 GroupSig <code>Setup</code> 外均使用 10 samples / 3s warm-up / 5s measurement；GroupSig <code>Setup</code> 因包含两次 OS 随机化 McEliece 密钥生成（存在真实 <code>genpoly_gen/pk_gen</code> 拒绝采样长尾），单独固定为 Flat 模式 50 samples 并补充长尾分布诊断。Atomic Scope-LRS 与 Batch Scope-LRS 均固定为 <code>ChosenScope256</code> profile。</p>
+<h3 id="21-单核-p-core-完整表cpu-2rayon_num_threads1"><a class="header" href="#21-单核-p-core-完整表cpu-2rayon_num_threads1">2.1 单核 P-core 完整表（<code>CPU 2</code>，<code>RAYON_NUM_THREADS=1</code>）</a></h3>
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>方案</th><th>参数</th><th style="text-align: right">签名并编码 (ms)</th><th style="text-align: right">解码并验证 (ms)</th><th style="text-align: right">签名体积 (KiB)</th></tr>
+<tr><th style="text-align: left">方案大类 (Scheme) <code>[Measured]</code></th><th style="text-align: left">参数 ($\ell$) <code>[Measured]</code></th><th style="text-align: right">初始化<br><code>Setup</code> <code>[Measured]</code></th><th style="text-align: right">密钥/凭证生成<br><code>KeyGen / Issue</code> <code>[Measured]</code></th><th style="text-align: right">状态/现场同步<br><code>Context / EpochInfo</code> <code>[Measured]</code></th><th style="text-align: right">签名/零知识证明<br><code>Sign</code> <code>[Measured]</code></th><th style="text-align: right">验证<br><code>Verify</code> <code>[Measured]</code></th><th style="text-align: right">扩展操作<br><code>Open / Revoke / Link</code> <code>[Measured]</code></th></tr>
 </thead>
 <tbody>
-<tr><td>ReSolveD+</td><td><code>n=453,c=3</code></td><td style="text-align: right">15.727</td><td style="text-align: right">9.715</td><td style="text-align: right">3.08</td></tr>
-<tr><td>RingSig</td><td><code>ell=5</code></td><td style="text-align: right">20.033</td><td style="text-align: right">14.704</td><td style="text-align: right">34.90</td></tr>
-<tr><td>RingSig</td><td><code>ell=10</code></td><td style="text-align: right">34.196</td><td style="text-align: right">22.867</td><td style="text-align: right">59.92</td></tr>
-<tr><td>Scope-LRS（扩展）</td><td><code>ell=5</code></td><td style="text-align: right">21.355</td><td style="text-align: right">15.188</td><td style="text-align: right">35.06</td></tr>
-<tr><td>Scope-LRS（扩展）</td><td><code>ell=10</code></td><td style="text-align: right">33.946</td><td style="text-align: right">24.538</td><td style="text-align: right">60.08</td></tr>
-<tr><td>Batch Scope-LRS（扩展，10 条）</td><td><code>ell=5</code></td><td style="text-align: right">168.146</td><td style="text-align: right">111.611</td><td style="text-align: right">306.64</td></tr>
-<tr><td>GroupSig</td><td><code>ell=5,c_e=6</code></td><td style="text-align: right">20.878</td><td style="text-align: right">17.212</td><td style="text-align: right">50.40</td></tr>
-<tr><td>GroupSig</td><td><code>ell=10,c_e=6</code></td><td style="text-align: right">34.435</td><td style="text-align: right">25.455</td><td style="text-align: right">75.38</td></tr>
-<tr><td>FDABS</td><td><code>ell=5,L=128,K=512</code></td><td style="text-align: right">21.450</td><td style="text-align: right">13.540</td><td style="text-align: right">34.15</td></tr>
-<tr><td>FDABS</td><td><code>ell=10,L=128,K=512</code></td><td style="text-align: right">33.508</td><td style="text-align: right">21.809</td><td style="text-align: right">59.17</td></tr>
+<tr><td style="text-align: left"><strong>ReSolveD+</strong>（基础签名）</td><td style="text-align: left"><code>n=453, c=3, tau=10</code></td><td style="text-align: right">StreamingSetup: 167 ns</td><td style="text-align: right">3.188 μs</td><td style="text-align: right">—</td><td style="text-align: right"><strong>11.257 ms</strong></td><td style="text-align: right"><strong>7.034 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>RingSig</strong>（环签名）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">128 ns</td><td style="text-align: right">1.113 ms</td><td style="text-align: right">428.096 μs</td><td style="text-align: right"><strong>65.735 ms</strong></td><td style="text-align: right"><strong>38.558 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">128 ns</td><td style="text-align: right">1.127 ms</td><td style="text-align: right">14.133 ms</td><td style="text-align: right"><strong>119.272 ms</strong></td><td style="text-align: right"><strong>68.632 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong>（仓库扩展，<code>ChosenScope256</code>）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">128 ns</td><td style="text-align: right">1.116 ms</td><td style="text-align: right">412 ns</td><td style="text-align: right"><strong>75.953 ms</strong></td><td style="text-align: right"><strong>44.940 ms</strong></td><td style="text-align: right">Link: 112 ns</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">128 ns</td><td style="text-align: right">1.112 ms</td><td style="text-align: right">412 ns</td><td style="text-align: right"><strong>129.341 ms</strong></td><td style="text-align: right"><strong>75.009 ms</strong></td><td style="text-align: right">Link: 112 ns</td></tr>
+<tr><td style="text-align: left"><strong>Batch Scope-LRS</strong>（仓库扩展；10 条异构）</td><td style="text-align: left"><code>batch=10, ell=5, ring=32</code></td><td style="text-align: right">FixtureBuild: 12.410 ms</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right"><strong>722.296 ms</strong><br>(72.230 ms/条)</td><td style="text-align: right"><strong>423.767 ms</strong><br>(42.377 ms/条)</td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>GroupSig</strong>（群签名）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">112.854 ms†</td><td style="text-align: right">40.143 ms</td><td style="text-align: right">—</td><td style="text-align: right"><strong>91.671 ms</strong></td><td style="text-align: right"><strong>63.609 ms</strong></td><td style="text-align: right">Open: <strong>99.827 ms</strong></td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">112.863 ms†</td><td style="text-align: right">1187.380 ms</td><td style="text-align: right">—</td><td style="text-align: right"><strong>144.763 ms</strong></td><td style="text-align: right"><strong>93.734 ms</strong></td><td style="text-align: right">Open: <strong>129.336 ms</strong></td></tr>
+<tr><td style="text-align: left"><strong>FDABS</strong>（全动态属性基）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">4.304 μs</td><td style="text-align: right">1.452 ms</td><td style="text-align: right">4.282 μs</td><td style="text-align: right"><strong>63.477 ms</strong></td><td style="text-align: right"><strong>37.123 ms</strong></td><td style="text-align: right">UpdateRevoke: 66.999 μs</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">144.938 μs</td><td style="text-align: right">1.464 ms</td><td style="text-align: right">146.354 μs</td><td style="text-align: right"><strong>116.191 ms</strong></td><td style="text-align: right"><strong>66.664 ms</strong></td><td style="text-align: right">UpdateRevoke: 282.165 μs</td></tr>
 </tbody>
 </table>
 </div>
-<p>Batch Scope-LRS 的表项为一次生成或验证 10 条签名的总时间，对应每条签名平均为 16.815 ms 和 11.161 ms，平均体积为 30.66 KiB。</p>
-<h2 id="结果解读"><a class="header" href="#结果解读">结果解读</a></h2>
-<ul>
-<li>RingSig、GroupSig、FDABS 在多核下完成一次签名约需 20–34 ms，验证约需 14–25 ms。</li>
-<li>从 <code>ell=5</code> 增加到 <code>ell=10</code> 时，认证路径和约束规模增加，运行时间与签名体积相应上升。</li>
-<li>ReSolveD+ 的关系规模较小，线程调度开销较为显著；其余较大关系可利用并行计算缩短端到端时间。</li>
-</ul>
-<p>本次记录对应的逐次测试输出和机器信息位于工作区的 <code>target/paper_speed_comparison_2026-07-16/all_cores/</code>。</p>
+<p><strong>单核 GroupSig <code>Setup</code> 随机化长尾分布（†）</strong>：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">参数</th><th style="text-align: right">Criterion median <code>[95% CI]</code></th><th style="text-align: left">采样模式 / 样本数</th><th style="text-align: right">均值 / P95</th><th style="text-align: right">CV / 范围</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">112.854 ms <code>[98.690 ms, 127.311 ms]</code></td><td style="text-align: left">Flat / 50</td><td style="text-align: right">119.949 ms / 198.623 ms</td><td style="text-align: right">40.45% / 55.779–256.559 ms</td></tr>
+<tr><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">112.863 ms <code>[98.573 ms, 141.071 ms]</code></td><td style="text-align: left">Flat / 50</td><td style="text-align: right">119.954 ms / 212.522 ms</td><td style="text-align: right">34.98% / 55.625–212.626 ms</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="22-全核并行完整表cpu-0-15rayon_num_threads16"><a class="header" href="#22-全核并行完整表cpu-0-15rayon_num_threads16">2.2 全核并行完整表（<code>CPU 0-15</code>，<code>RAYON_NUM_THREADS=16</code>）</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">方案大类 (Scheme) <code>[Measured]</code></th><th style="text-align: left">参数 ($\ell$) <code>[Measured]</code></th><th style="text-align: right">初始化<br><code>Setup</code> <code>[Measured]</code></th><th style="text-align: right">密钥/凭证生成<br><code>KeyGen / Issue</code> <code>[Measured]</code></th><th style="text-align: right">状态/现场同步<br><code>Context / EpochInfo</code> <code>[Measured]</code></th><th style="text-align: right">签名/零知识证明<br><code>Sign</code> <code>[Measured]</code></th><th style="text-align: right">验证<br><code>Verify</code> <code>[Measured]</code></th><th style="text-align: right">扩展操作<br><code>Open / Revoke / Link</code> <code>[Measured]</code></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><strong>ReSolveD+</strong>（基础签名）</td><td style="text-align: left"><code>n=453, c=3, tau=10</code></td><td style="text-align: right">StreamingSetup: 328 ns</td><td style="text-align: right">5.390 μs</td><td style="text-align: right">—</td><td style="text-align: right"><strong>16.767 ms</strong></td><td style="text-align: right"><strong>10.390 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>RingSig</strong>（环签名）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">183 ns</td><td style="text-align: right">211.922 μs</td><td style="text-align: right">597.186 μs</td><td style="text-align: right"><strong>18.939 ms</strong></td><td style="text-align: right"><strong>14.263 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">183 ns</td><td style="text-align: right">212.121 μs</td><td style="text-align: right">2.642 ms</td><td style="text-align: right"><strong>31.346 ms</strong></td><td style="text-align: right"><strong>23.222 ms</strong></td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong>（仓库扩展，<code>ChosenScope256</code>）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">183 ns</td><td style="text-align: right">210.687 μs</td><td style="text-align: right">818 ns</td><td style="text-align: right"><strong>20.616 ms</strong></td><td style="text-align: right"><strong>15.843 ms</strong></td><td style="text-align: right">Link: 207 ns</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">184 ns</td><td style="text-align: right">215.389 μs</td><td style="text-align: right">810 ns</td><td style="text-align: right"><strong>32.751 ms</strong></td><td style="text-align: right"><strong>24.585 ms</strong></td><td style="text-align: right">Link: 208 ns</td></tr>
+<tr><td style="text-align: left"><strong>Batch Scope-LRS</strong>（仓库扩展；10 条异构）</td><td style="text-align: left"><code>batch=10, ell=5, ring=32</code></td><td style="text-align: right">FixtureBuild: 3.550 ms</td><td style="text-align: right">—</td><td style="text-align: right">—</td><td style="text-align: right"><strong>170.569 ms</strong><br>(17.057 ms/条)</td><td style="text-align: right"><strong>127.955 ms</strong><br>(12.796 ms/条)</td><td style="text-align: right">—</td></tr>
+<tr><td style="text-align: left"><strong>GroupSig</strong>（群签名）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">197.806 ms†</td><td style="text-align: right">11.434 ms</td><td style="text-align: right">—</td><td style="text-align: right"><strong>39.976 ms</strong></td><td style="text-align: right"><strong>34.939 ms</strong></td><td style="text-align: right">Open: <strong>59.703 ms</strong></td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">178.679 ms†</td><td style="text-align: right">156.453 ms</td><td style="text-align: right">—</td><td style="text-align: right"><strong>49.908 ms</strong></td><td style="text-align: right"><strong>40.900 ms</strong></td><td style="text-align: right">Open: <strong>65.371 ms</strong></td></tr>
+<tr><td style="text-align: left"><strong>FDABS</strong>（全动态属性基）</td><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">11.668 μs</td><td style="text-align: right">254.449 μs</td><td style="text-align: right">9.684 μs</td><td style="text-align: right"><strong>18.864 ms</strong></td><td style="text-align: right"><strong>14.346 ms</strong></td><td style="text-align: right">UpdateRevoke: 94.810 μs</td></tr>
+<tr><td style="text-align: left"></td><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">387.719 μs</td><td style="text-align: right">298.053 μs</td><td style="text-align: right">377.061 μs</td><td style="text-align: right"><strong>30.800 ms</strong></td><td style="text-align: right"><strong>23.072 ms</strong></td><td style="text-align: right">UpdateRevoke: 428.138 μs</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>全核 GroupSig <code>Setup</code> 随机化长尾分布（†）</strong>：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">参数</th><th style="text-align: right">Criterion median <code>[95% CI]</code></th><th style="text-align: left">采样模式 / 样本数</th><th style="text-align: right">均值 / P95</th><th style="text-align: right">CV / 范围</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><code>ell=5</code></td><td style="text-align: right">197.806 ms <code>[178.206 ms, 254.547 ms]</code></td><td style="text-align: left">Flat / 50</td><td style="text-align: right">216.047 ms / 444.638 ms</td><td style="text-align: right">45.18% / 64.401–485.051 ms</td></tr>
+<tr><td style="text-align: left"><code>ell=10</code></td><td style="text-align: right">178.679 ms <code>[140.472 ms, 254.077 ms]</code></td><td style="text-align: left">Flat / 50</td><td style="text-align: right">213.094 ms / 446.945 ms</td><td style="text-align: right">59.07% / 64.063–481.739 ms</td></tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<p><strong>Atomic 阶段语义说明</strong>：</p>
+<ol>
+<li><code>ReSolveD+ / StreamingSetup</code> 仅构造 128-bit 种子流式矩阵描述与 RE 表，不等价于物化完整矩阵 $B$。</li>
+<li><code>FDABS / EpochInfo</code> 与 <code>UpdateRevoke</code> 为预热树缓存后的增量路径更新语义（warm-cache）；冷启动首次构树成本见模块十三/十四。</li>
+<li><code>GroupSig / Setup</code> 在多核模式下由于两份 McEliece 密钥生成被调度至混合架构的 E-core 与 P-core 并伴随拒绝采样方差，中位数波动高于单 P-core，因此不将 <code>Setup</code> 用于论证多核加速比。</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="三13-组端到端签名验证速度与线材体积对比just-speed-table-both"><a class="header" href="#三13-组端到端签名验证速度与线材体积对比just-speed-table-both">三、13 组端到端签名/验证速度与线材体积对比（<code>just speed-table-both</code>）</a></h2>
+<p>本节覆盖完整在线路径：<strong>Sign</strong> 包含 FAEST <code>vole_commit</code>、关系证明、grinding、<code>bavc_open</code> 与规范序列化编码；<strong>Verify</strong> 从字节串出发，包含规范解码、FAEST <code>vole_reconstruct</code>、Fiat-Shamir 校验与关系验证。每项重复 10 次，去掉最高与最低各 1 次后取中间 8 次均值（symmetric trimmed mean）。</p>
+<h3 id="31-关系规模与单核-vs-全核端到端加速比汇总"><a class="header" href="#31-关系规模与单核-vs-全核端到端加速比汇总">3.1 关系规模与单核 vs. 全核端到端加速比汇总</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: left">方案 <code>[Implemented]</code></th><th style="text-align: left">参数配置</th><th style="text-align: right">见证 $l$<br><code>[Formula]</code></th><th style="text-align: right">约束 $t$<br><code>[Formula]</code></th><th style="text-align: right">次数 $d$</th><th style="text-align: right">单核 Sign<br><code>[Measured]</code></th><th style="text-align: right">全核 Sign<br><code>[Measured]</code></th><th style="text-align: right">Sign 加速比</th><th style="text-align: right">单核 Verify<br><code>[Measured]</code></th><th style="text-align: right">全核 Verify<br><code>[Measured]</code></th><th style="text-align: right">Verify 加速比</th><th style="text-align: right">规范线材体积<br><code>[Measured]</code></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: left"><strong>ReSolveD+</strong></td><td style="text-align: left"><code>n=453, c=3</code></td><td style="text-align: right">453</td><td style="text-align: right">453</td><td style="text-align: right">3</td><td style="text-align: right">10.013 ms</td><td style="text-align: right">18.344 ms</td><td style="text-align: right">0.55×</td><td style="text-align: right">7.101 ms</td><td style="text-align: right">10.673 ms</td><td style="text-align: right">0.67×</td><td style="text-align: right"><strong>3.08 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>RingSig</strong></td><td style="text-align: left"><code>n=1280, ell=5, c=8</code></td><td style="text-align: right">15,365</td><td style="text-align: right">7,680</td><td style="text-align: right">9</td><td style="text-align: right">68.134 ms</td><td style="text-align: right">19.274 ms</td><td style="text-align: right">3.54×</td><td style="text-align: right">39.898 ms</td><td style="text-align: right">13.893 ms</td><td style="text-align: right">2.87×</td><td style="text-align: right"><strong>34.90 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>RingSig</strong></td><td style="text-align: left"><code>n=1280, ell=10, c=8</code></td><td style="text-align: right">28,170</td><td style="text-align: right">14,080</td><td style="text-align: right">9</td><td style="text-align: right">123.939 ms</td><td style="text-align: right">32.184 ms</td><td style="text-align: right">3.85×</td><td style="text-align: right">70.526 ms</td><td style="text-align: right">23.393 ms</td><td style="text-align: right">3.01×</td><td style="text-align: right"><strong>59.92 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong> <code>[TrustedScope128]</code></td><td style="text-align: left"><code>ell=5, c=8</code>（扩展）</td><td style="text-align: right">15,365</td><td style="text-align: right">8,960</td><td style="text-align: right">9</td><td style="text-align: right">79.765 ms</td><td style="text-align: right">22.751 ms</td><td style="text-align: right">3.51×</td><td style="text-align: right">46.084 ms</td><td style="text-align: right">16.022 ms</td><td style="text-align: right">2.88×</td><td style="text-align: right"><strong>35.06 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong> <code>[TrustedScope128]</code></td><td style="text-align: left"><code>ell=10, c=8</code>（扩展）</td><td style="text-align: right">28,170</td><td style="text-align: right">15,360</td><td style="text-align: right">9</td><td style="text-align: right">136.406 ms</td><td style="text-align: right">33.898 ms</td><td style="text-align: right">4.02×</td><td style="text-align: right">77.060 ms</td><td style="text-align: right">24.702 ms</td><td style="text-align: right">3.12×</td><td style="text-align: right"><strong>60.08 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong> <code>[ChosenScope256]</code></td><td style="text-align: left"><code>ell=5, c=8</code>（扩展）</td><td style="text-align: right">15,365</td><td style="text-align: right">8,960</td><td style="text-align: right">9</td><td style="text-align: right">80.012 ms</td><td style="text-align: right">21.748 ms</td><td style="text-align: right">3.68×</td><td style="text-align: right">46.550 ms</td><td style="text-align: right">16.144 ms</td><td style="text-align: right">2.88×</td><td style="text-align: right"><strong>35.06 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Scope-LRS</strong> <code>[ChosenScope256]</code></td><td style="text-align: left"><code>ell=10, c=8</code>（扩展）</td><td style="text-align: right">28,170</td><td style="text-align: right">15,360</td><td style="text-align: right">9</td><td style="text-align: right">137.027 ms</td><td style="text-align: right">33.663 ms</td><td style="text-align: right">4.07×</td><td style="text-align: right">76.816 ms</td><td style="text-align: right">24.656 ms</td><td style="text-align: right">3.12×</td><td style="text-align: right"><strong>60.08 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>Batch Scope-LRS</strong> <code>[TrustedScope128]</code></td><td style="text-align: left"><code>N=10, ell=5</code>（扩展）</td><td style="text-align: right">153,650</td><td style="text-align: right">89,600</td><td style="text-align: right">9</td><td style="text-align: right">729.143 ms<br>(72.914/条)</td><td style="text-align: right">169.767 ms<br>(16.977/条)</td><td style="text-align: right">4.29×</td><td style="text-align: right">424.095 ms<br>(42.410/条)</td><td style="text-align: right">124.700 ms<br>(12.470/条)</td><td style="text-align: right">3.40×</td><td style="text-align: right"><strong>306.64 KiB</strong><br>(30.66/条)</td></tr>
+<tr><td style="text-align: left"><strong>Batch Scope-LRS</strong> <code>[ChosenScope256]</code></td><td style="text-align: left"><code>N=10, ell=5</code>（扩展）</td><td style="text-align: right">153,650</td><td style="text-align: right">89,600</td><td style="text-align: right">9</td><td style="text-align: right">727.308 ms<br>(72.731/条)</td><td style="text-align: right">168.419 ms<br>(16.842/条)</td><td style="text-align: right">4.32×</td><td style="text-align: right">422.383 ms<br>(42.238/条)</td><td style="text-align: right">124.295 ms<br>(12.430/条)</td><td style="text-align: right">3.40×</td><td style="text-align: right"><strong>306.64 KiB</strong><br>(30.66/条)</td></tr>
+<tr><td style="text-align: left"><strong>GroupSig</strong></td><td style="text-align: left"><code>ell=5, c_hash=8, c_e=6</code></td><td style="text-align: right">22,779</td><td style="text-align: right">15,872</td><td style="text-align: right">9</td><td style="text-align: right">93.686 ms</td><td style="text-align: right">41.751 ms</td><td style="text-align: right">2.24×</td><td style="text-align: right">64.200 ms</td><td style="text-align: right">35.084 ms</td><td style="text-align: right">1.83×</td><td style="text-align: right"><strong>50.40 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>GroupSig</strong></td><td style="text-align: left"><code>ell=10, c_hash=8, c_e=6</code></td><td style="text-align: right">35,574</td><td style="text-align: right">22,272</td><td style="text-align: right">9</td><td style="text-align: right">141.984 ms</td><td style="text-align: right">49.590 ms</td><td style="text-align: right">2.86×</td><td style="text-align: right">93.492 ms</td><td style="text-align: right">41.480 ms</td><td style="text-align: right">2.25×</td><td style="text-align: right"><strong>75.38 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>FDABS</strong></td><td style="text-align: left"><code>ell=5, L=128, K=512</code></td><td style="text-align: right">14,981</td><td style="text-align: right">8,194</td><td style="text-align: right">9</td><td style="text-align: right">66.831 ms</td><td style="text-align: right">20.193 ms</td><td style="text-align: right">3.31×</td><td style="text-align: right">38.182 ms</td><td style="text-align: right">14.207 ms</td><td style="text-align: right">2.69×</td><td style="text-align: right"><strong>34.15 KiB</strong></td></tr>
+<tr><td style="text-align: left"><strong>FDABS</strong></td><td style="text-align: left"><code>ell=10, L=128, K=512</code></td><td style="text-align: right">27,786</td><td style="text-align: right">14,594</td><td style="text-align: right">9</td><td style="text-align: right">123.357 ms</td><td style="text-align: right">31.536 ms</td><td style="text-align: right">3.91×</td><td style="text-align: right">68.285 ms</td><td style="text-align: right">22.239 ms</td><td style="text-align: right">3.07×</td><td style="text-align: right"><strong>59.17 KiB</strong></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="32-核心结论解读"><a class="header" href="#32-核心结论解读">3.2 核心结论解读</a></h3>
+<ol>
+<li><strong>单核延迟表现优异</strong>：固定单个 P-core 下，ReSolveD+ 签名仅 <strong>10.0 ms</strong>、验签 <strong>7.1 ms</strong>（规范签名 3,159 字节 = 3.08 KiB）；深度 $\ell=5$（32 成员）的 RingSig / FDABS 签名约 <strong>67–68 ms</strong>、验签 <strong>38–40 ms</strong>；深度 $\ell=10$（1024 成员）的 RingSig / FDABS 签名约 <strong>123–124 ms</strong>、验签 <strong>68–71 ms</strong>。</li>
+<li><strong>多核单次延迟加速显著</strong>：在 16 线程并行下，大规模关系（RingSig / Scope-LRS / FDABS / Batch Scope-LRS）的单次签名获得 <strong>3.3×–4.3×</strong> 加速、验签获得 <strong>2.7×–3.4×</strong> 加速，使 $\ell=10$ 的 RingSig / FDABS 签名降至 <strong>31.5–32.2 ms</strong>、验签降至 <strong>22.2–23.4 ms</strong>。ReSolveD+ 因矩阵与约束规模极小（$n=453, l=453$），单核已仅 10 ms，多线程同步与混合核调度开销反而大于计算收益（0.55×），生产部署应固定单线程。</li>
+<li><strong>Scope-LRS <code>ChosenScope256</code> 几乎零额外耗时</strong>：相比 <code>TrustedScope128</code>，采用完整 256-bit digest 派生 AES key/IV 的 <code>ChosenScope256</code> 消除了 128-bit 截断种子的直接生日碰撞瓶颈，同时端到端耗时与线材体积（35.06 / 60.08 KiB）几乎完全持平；Batch Scope-LRS（$N=10$）将单条均摊体积从 35.06 KiB 降至 <strong>30.66 KiB</strong>（节省约 12.5%）。</li>
+<li><strong>安全加固零显著回归</strong>：本次提交（<code>3fba5de</code>）补齐 VOLE <code>v_rows</code>/域向量与 GroupSig 临时 witness 零化、并将 <code>ring_witness</code> 切换为恒定时间哈希后，端到端与 Atomic 性能均保持在同量级最优区间。</li>
+</ol>
+<blockquote>
+<p>复现命令：在主仓库干净工作树下执行 <code>just bench-both</code>（约 20 分钟）与 <code>just speed-table-both</code>（约 1 分钟）即可复现本章全部表格与原始日志。</p>
+</blockquote>
 
                     </main>
 

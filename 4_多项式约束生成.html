@@ -57,10 +57,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57bf697a.js";
+            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-86594551.js"></script>
+        <script src="toc-8254c68d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -354,13 +354,11 @@ $$</p>
 <li>在 $p=0$ 时：$\text{affine}_i(0) = v_i$（不泄漏 witness）</li>
 <li>在 $p\neq 0$ 时：witness 通过乘以 $p$ 隐藏其中</li>
 </ul>
-<p>这由 <code>implicit_evaluate_polynomials</code> 中的以下代码实现：</p>
+<p>这在 <code>protocol_dd_rep.rs</code> 的 <code>fill_affine_bases</code> 中通过 <code>subtle::Choice</code> 与 <code>F::conditional_select</code> 无分支实现（测试/参考函数 <code>implicit_evaluate_polynomials</code> 中同样构造该仿射基）：</p>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>let affine_bases: Vec&lt;F&gt; = v.iter()
-    .zip(w.iter().by_vals())
-    .map(|(v_i, w_i)| *v_i + if w_i { point } else { F::ZERO })
-    .collect();
+</span>// protocol_dd_rep.rs: 使用 conditional_select 避免基于秘密比特的条件分支
+out[idx] = v[idx] + F::conditional_select(&amp;F::ZERO, &amp;point, Choice::from(bit as u8));
 <span class="boring">}</span></code></pre>
 <h4 id="步骤-3蝴蝶折叠butterfly-evaluation"><a class="header" href="#步骤-3蝴蝶折叠butterfly-evaluation">步骤 3：蝴蝶折叠（Butterfly Evaluation）</a></h4>
 <p>最核心的算法创新。</p>
@@ -452,7 +450,7 @@ work[0] = (χ'_0(p+x_0) ⊕ χ'_1 x_0)(p+x_1) ⊕ (χ'_2(p+x_0) ⊕ χ'_3 x_0) x
 <pre><code>Algorithm: Prover.respond_resolved_plus_implicit
 Input: challenge (χ[0..t]), chi_prime, const_term, c
 
-1. 选择 c+1 个插值点 $p\_0,\ldots,p\_c$；实现取 $0,1,g,g^2,\ldots$，其中 $g=\texttt{F::GENERATOR}$
+1. 选择 $c+1$ 个插值点 $p_0,\ldots,p_c$；实现取 $0, g, g^2, \ldots, g^c$，其中 $g = \texttt{F::GENERATOR}$（不包含 $1$）
 2. 对每个插值点 p_k:
     2a. 构建仿射基 affine[i] = v[i] + witness[i] · p_k
     2b. 蝴蝶折叠求值 → value_k
@@ -493,7 +491,7 @@ Input: challenge (χ[0..t]), chi_prime, const_term, c
 <tr><td>蝴蝶折叠求值</td><td><code>evaluate_chunk_butterfly(chi_prime_chunk, x_vars, point)</code></td></tr>
 <tr><td>配对蝴蝶（双矩阵）</td><td><code>evaluate_pair_*_chunk_butterfly_reuse_slice</code></td></tr>
 <tr><td>隐式多项式求值器</td><td><code>implicit_evaluate_polynomials(chi_prime, const_term, v, w, c, point)</code></td></tr>
-<tr><td>常數项 $\sum_i \chi_i y_i$</td><td><code>const_term</code></td></tr>
+<tr><td>常数项 $\sum_i \chi_i y_i$</td><td><code>const_term</code></td></tr>
 <tr><td>最终响应（盲化系数）</td><td><code>ProverRef::respond_resolved_plus_implicit</code></td></tr>
 </tbody>
 </table>

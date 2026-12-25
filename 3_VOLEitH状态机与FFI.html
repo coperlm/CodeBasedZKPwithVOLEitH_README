@@ -57,10 +57,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57bf697a.js";
+            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-86594551.js"></script>
+        <script src="toc-8254c68d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -241,16 +241,17 @@ src/
 <div class="table-wrapper">
 <table>
 <thead>
-<tr><th>Rust 字段</th><th>C 偏移</th><th>含义</th></tr>
+<tr><th>Rust 字段</th><th>C 偏移（字节）</th><th>含义</th></tr>
 </thead>
 <tbody>
-<tr><td><code>lambda</code></td><td><code>offset 0</code></td><td>安全参数（128/192/256）</td></tr>
-<tr><td><code>tau</code></td><td><code>offset 2</code></td><td>平行 GGM 树数量（16 / 10）</td></tr>
-<tr><td><code>w_grind</code></td><td><code>offset 3</code></td><td>Grinding 安全比特数</td></tr>
-<tr><td><code>t_open</code></td><td><code>offset 4</code></td><td>打开的树数量</td></tr>
-<tr><td><code>k</code></td><td><code>offset 8</code></td><td>树深度参数</td></tr>
-<tr><td><code>tau0, tau1</code></td><td><code>offset 9-10</code></td><td>不同深度树的数量</td></tr>
-<tr><td><code>big_l</code></td><td><code>offset 11</code></td><td>叶子总数</td></tr>
+<tr><td><code>lambda: u16</code></td><td><code>0</code></td><td>安全参数（128/192/256）</td></tr>
+<tr><td><code>tau: u8</code></td><td><code>2</code></td><td>并行 GGM 树数量（16 / 10）</td></tr>
+<tr><td><code>w_grind: u8</code></td><td><code>3</code></td><td>Grinding 零尾比特数（8）</td></tr>
+<tr><td><code>t_open: u16</code></td><td><code>4</code></td><td>BAVC 允许打开的 GGM 树节点总数上限（<code>T_open</code>）</td></tr>
+<tr><td><code>l: u16</code></td><td><code>6</code></td><td>FAEST OWF 电路见证长度字段</td></tr>
+<tr><td><code>k: u16</code></td><td><code>8</code></td><td>树深度参数</td></tr>
+<tr><td><code>tau0: u8</code>, <code>tau1: u8</code></td><td><code>10</code>, <code>11</code></td><td>不同深度（<code>k-1</code> / <code>k</code>）树的数量</td></tr>
+<tr><td><code>big_l: u32</code></td><td><code>12</code></td><td>所有树的叶子总数 <code>L</code>（4 字节对齐）</td></tr>
 </tbody>
 </table>
 </div>
@@ -313,14 +314,23 @@ struct Bavc {
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span>pub struct FaestVoleCommitmentState {
-    bavc: Bavc,               // 裸 C 结构体（含裸指针）
-    params: Box&lt;FaestParamset&gt;, // 堆分配的参数集
+    bavc: Bavc,                        // 裸 C 结构体（含裸指针）
+    params: Box&lt;FaestParamset&gt;,        // 堆分配的参数集
+    opened_challenge: Option&lt;[u16; 32]&gt;, // 成功打开后的挑战索引
 }
 
 impl Drop for FaestVoleCommitmentState {
     fn drop(&amp;mut self) {
         if /* 任一指针非空 */ {
-            unsafe { bavc_clear(&amp;mut self.bavc); }
+            unsafe {
+                if let Some(ref decoded) = self.opened_challenge {
+                    // 仅对未打开路径和叶子种子执行显式零化后释放
+                    cbzk_bavc_zeroize_unopened_and_clear(&amp;mut self.bavc, &amp;*self.params, decoded.as_ptr());
+                } else {
+                    // 未完成打开时对整棵树执行全量显式零化后释放
+                    cbzk_bavc_zeroize_and_clear(&amp;mut self.bavc, &amp;*self.params);
+                }
+            }
             // 清空所有指针
         }
     }
@@ -328,7 +338,7 @@ impl Drop for FaestVoleCommitmentState {
 <span class="boring">}</span></code></pre>
 <ul>
 <li><code>params</code> 使用 <code>Box&lt;FaestParamset&gt;</code> 堆分配，确保 <code>vole_commit</code> 写入时指针稳定性</li>
-<li><code>Drop</code> trait 在对象销毁时调用 <code>bavc_clear</code> 释放 C 侧堆内存</li>
+<li><code>Drop</code> trait 在对象销毁时通过 <code>faest_abi.c</code> 中的 <code>cbzk_bavc_zeroize_*</code> 显式零化秘密种子/路径，再调用 <code>bavc_clear</code> 释放 C 侧堆内存</li>
 <li>双重 null 检查防止重复释放</li>
 </ul>
 <h4 id="332-行指针数组的拼接"><a class="header" href="#332-行指针数组的拼接">3.3.2 行指针数组的拼接</a></h4>

@@ -57,10 +57,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57bf697a.js";
+            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-86594551.js"></script>
+        <script src="toc-8254c68d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -200,7 +200,7 @@
 <p>本文档说明本项目如何将 VOLE-in-the-Head 零知识证明用于 ReSolveD+、环签名、群签名和属性基签名：从有限域与矩阵运算出发，经由 VOLEitH 证明协议，最终形成可运行的签名与验证流程。</p>
 <h2 id="论文与实现的关系"><a class="header" href="#论文与实现的关系">论文与实现的关系</a></h2>
 <p>论文为 Ying Ouyang、Deng Tang、Yanhong Xu，<em>Code-Based Zero-Knowledge from VOLE-in-the-Head and Their Applications: Simpler, Faster, and Smaller</em>，ASIACRYPT 2024，LNCS 15488，2025，DOI: <a href="https://doi.org/10.1007/978-981-96-0935-2_14">10.1007/978-981-96-0935-2_14</a>。</p>
-<p>当前版本实现了关系证明、在线签名/验证及其序列化格式。其中，群签名的成员注册、开封和撤销，以及 FDABS 的属性机构、注册、更新和撤销流程属于完整系统的管理功能，后续可在现有签名验证接口上继续扩展。代码类型 <code>F128b</code> 对应数学有限域 $\mathbb F_{2^{128}}$；完整实现边界见仓库根目录的 <code>LIMITATIONS.md</code>。</p>
+<p>当前版本完整实现了四类论文应用（ReSolveD+、RingSig、GroupSig、FDABS）及两类工程扩展（Scope-LRS、Batch Scope-LRS）的在线零知识证明、规范序列化格式与研究型内存生命周期（含 RingSig <code>Setup/KeyGen/Context/Sign/Verify</code>、GroupSig <code>GSetup/GKey/GSign/GVerify/GOpen</code>、FDABS <code>Setup/Issue/EpochInfo/Sign/Verify/UpdateRevoke</code> 以及 Scope-LRS <code>Link</code>）。代码类型 <code>F128b</code> 对应数学有限域 $\mathbb F_{2^{128}}$；完整实现边界与局限声明见主仓库根目录的 <code>LIMITATIONS.md</code>。</p>
 <h2 id="证明对象的共同形式"><a class="header" href="#证明对象的共同形式">证明对象的共同形式</a></h2>
 <p>应用层最终都把待证明语句写成</p>
 <p>$$
@@ -228,12 +228,12 @@ $$</p>
 <tr><td><a href="./6_基础应用层签名.html">6_基础应用层签名</a></td><td>ReSolveD+ 与论文环签名关系</td></tr>
 <tr><td><a href="./7_高级应用层签名.html">7_高级应用层签名</a></td><td>GroupSig、FDABS 与 Scope-LRS 工程扩展</td></tr>
 <tr><td><a href="./8_参数优化与基准测试.html">8_参数优化与基准测试</a></td><td>soundness 计算、序列化和实验口径</td></tr>
-<tr><td><a href="./9_创新点对接.html">9_创新点对接</a></td><td>论文/实现差异与当前边界</td></tr>
-<tr><td><a href="./10_原始数据.html">10_原始数据</a></td><td>当前实验记录的参数与结果索引</td></tr>
-<tr><td><a href="./11_代码2.0.html">11_代码2.0</a></td><td>单核 Atomic 阶段历史性能快照</td></tr>
-<tr><td><a href="./12_新版变更.html">12_新版变更</a></td><td>单核/多核历史数据与原始 Criterion 日志整理</td></tr>
-<tr><td><a href="./13_完整生命周期与原子阶段基准演进.html">13_完整生命周期与原子阶段基准演进</a></td><td>从 Sign/Verify 到 Setup、Open、Update/Revoke 等 44–51 项阶段的版本演进</td></tr>
-<tr><td><a href="./14_基准可信度与性能优化演进.html">14_基准可信度与性能优化演进</a></td><td><code>03a8be9</code> 至 <code>93b42e1</code> 的报告可信度、缓存/并行机制和受控 A/B 对比</td></tr>
+<tr><td><a href="./9_创新点对接.html">9_创新点对接</a></td><td>关键实现与后续研究方向</td></tr>
+<tr><td><a href="./10_原始数据.html">10_原始数据</a></td><td><strong>当前最终版本（<code>3fba5de</code>）51 项 Atomic 与 13 组端到端完整性能报告</strong></td></tr>
+<tr><td><a href="./11_代码2.0.html">11_代码2.0</a></td><td>附录 A：早期单核 Atomic 阶段历史性能快照</td></tr>
+<tr><td><a href="./12_新版变更.html">12_新版变更</a></td><td>附录 B：早期 Criterion 历史日志归档</td></tr>
+<tr><td><a href="./13_完整生命周期与原子阶段基准演进.html">13_完整生命周期与原子阶段基准演进</a></td><td>附录 C：从 Sign/Verify 到完整生命周期与 51 项 Atomic 的演进</td></tr>
+<tr><td><a href="./14_基准可信度与性能优化演进.html">14_基准可信度与性能优化演进</a></td><td>附录 D：<code>03a8be9</code> 至 <code>93b42e1</code> 的报告可信度、缓存/并行与 SIMD 演进</td></tr>
 </tbody>
 </table>
 </div>

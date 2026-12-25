@@ -57,10 +57,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-57bf697a.js";
+            window.path_to_searchindex_js = "searchindex-b74c2cb9.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-86594551.js"></script>
+        <script src="toc-8254c68d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -403,12 +403,13 @@ let (layer_pair_hashes, leaf_pair_hash) = if rayon::current_num_threads() &gt; 1
 <span class="boring">}</span></code></pre>
 <pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
-</span>// group_signature_sig.rs: 同时计算两个 McEliece 密文
+</span>// group_signature_sig.rs: 同时计算两个 McEliece 密文的线性部分
 let (linear1, linear2) = if rayon::current_num_threads() &gt; 1 {
-    rayon::join(
-        || linear_matrix_vector_mul_streaming_ct(&amp;pk.g1_cols, g_input1),
-        || linear_matrix_vector_mul_streaming_ct(&amp;pk.g2_cols, g_input2),
-    )
+    let (left, right) = rayon::join(
+        || materialized_matrix_mul_ct(&amp;pk.g1_cols, g_input1.as_bitslice()),
+        || materialized_matrix_mul_ct(&amp;pk.g2_cols, g_input2.as_bitslice()),
+    );
+    (ZeroizingBitVec::new(left?), ZeroizingBitVec::new(right?))
 } else { /* 串行版本 */ };
 <span class="boring">}</span></code></pre>
 <h3 id="43-par_chunks_mut-的列并行"><a class="header" href="#43-par_chunks_mut-的列并行">4.3 <code>par_chunks_mut</code> 的列并行</a></h3>
@@ -440,8 +441,10 @@ let (linear1, linear2) = if rayon::current_num_threads() &gt; 1 {
 </thead>
 <tbody>
 <tr><td>PCLMULQDQ / PMULL</td><td>$\mathbb{F}_{2^{128}}$ 和 $\mathbb{F}_{2^{64}}$ 乘法</td><td style="text-align: center">目标平台可用的无进位乘法支持</td></tr>
+<tr><td>AVX2 + VPCLMULQDQ</td><td><code>f128_mul_pair</code> 双路并行 $\mathbb{F}_{2^{128}}$ 乘法（配对蝴蝶热路径）</td><td style="text-align: center">单条 YMM 指令并行完成两组 128-bit 域乘</td></tr>
 <tr><td>AES-NI <code>_mm_aesenc_si128</code></td><td>AES-CTR 矩阵列 PRG</td><td style="text-align: center">硬件 AES 轮指令</td></tr>
 <tr><td>BMI2 <code>_pext_u64</code></td><td>列转置中的比特聚集</td><td style="text-align: center">硬件位提取指令</td></tr>
+<tr><td>AVX2 XKCP Keccak</td><td>FAEST 侧 SHAKE/Keccak 置换（Linux x86_64 启用 AVX2 时）</td><td style="text-align: center">替换标量 <code>opt64</code> 实现</td></tr>
 </tbody>
 </table>
 </div>
